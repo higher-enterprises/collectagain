@@ -4,7 +4,7 @@ import {Chat,Channel,ChannelList,Window,ChannelHeader,MessageList,MessageInput,T
 import type {StreamChat,Channel as ChatChannel} from 'stream-chat';
 import {acquireChat,releaseChat,chatRequest} from './chat-session';
 import {getSupabase} from '@/lib/supabase';
-import 'stream-chat-react/dist/css/v2/index.css';
+import "stream-chat-react/dist/css/index.css";
 import {ChatExtras,ChatAttachments} from './chat-extras';
 import styles from './collector-messages.module.css';
 function Inbox({active,client}:{active?:ChatChannel;client:StreamChat}){const {setActiveChannel}=useChatContext();useEffect(()=>{if(active)setActiveChannel(active);},[active,setActiveChannel]);return <><ChannelList filters={{type:"messaging",members:{$in:[client.userID!]}}} sort={{last_message_at:-1}} options={{watch:true,state:true,presence:true}}/><Channel Attachment={ChatAttachments}><Window><ChannelHeader/><MessageList/><ChatExtras/><MessageInput maxNumberOfFiles={0}/></Window><Thread/></Channel></>;}
