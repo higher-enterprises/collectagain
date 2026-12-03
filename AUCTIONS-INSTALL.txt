@@ -1,0 +1,5 @@
+Extract into the existing project root, replacing only components/header.tsx. All other files are new. No SQL or npm dependencies. Add to existing .env.local:
+EBAY_CLIENT_ID=
+EBAY_CLIENT_SECRET=
+EBAY_AFFILIATE_CAMPAIGN_ID=
+Restart npm run dev and visit /auctions. Production Browse API access is required. US marketplace only. Default unfiltered landing uses eBay Collectibles category 1; select other categories or search to explore other inventory. Category mappings are initial and need live verification. Only API-provided affiliate URLs are displayed. No listing persistence. Countdown is a server-rendered snapshot. Featured curation, watchlists, bid-count filtering, list view and global multi-provider pagination are not implemented. Hero uses a cropped portion of the approved mockup. Run npm run typecheck and npm run build locally; full build and live API were not tested here.

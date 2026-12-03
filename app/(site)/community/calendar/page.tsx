@@ -1,0 +1,1 @@
+export default function Page(){return <section className="landing"><h2>Calendar</h2><p>Collectible shows, conventions, auctions, releases and key dates.</p><div className="empty">This section is scaffolded. Live data and account services are not connected yet.</div></section>}

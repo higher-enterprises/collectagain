@@ -1,0 +1,17 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {Chat,Channel,ChannelList,Window,ChannelHeader,MessageList,MessageInput,Thread,useChatContext} from 'stream-chat-react';
+import type {StreamChat,Channel as ChatChannel} from 'stream-chat';
+import {acquireChat,releaseChat,chatRequest} from './chat-session';
+import {getSupabase} from '@/lib/supabase';
+import 'stream-chat-react/dist/css/v2/index.css';
+import {ChatExtras,ChatAttachments} from './chat-extras';
+import styles from './collector-messages.module.css';
+function Inbox({active,client}:{active?:ChatChannel;client:StreamChat}){const {setActiveChannel}=useChatContext();useEffect(()=>{if(active)setActiveChannel(active);},[active,setActiveChannel]);return <><ChannelList filters={{type:"messaging",members:{$in:[client.userID!]}}} sort={{last_message_at:-1}} options={{watch:true,state:true,presence:true}}/><Channel Attachment={ChatAttachments}><Window><ChannelHeader/><MessageList/><ChatExtras/><MessageInput maxNumberOfFiles={0}/></Window><Thread/></Channel></>;}
+export default function CollectorMessages(){
+ const [client,setClient]=useState<StreamChat>();const [active,setActive]=useState<ChatChannel>();const [error,setError]=useState('');const [search,setSearch]=useState('');const [people,setPeople]=useState<{id:string;username:string;first_name:string;last_name:string}[]>([]);const [busy,setBusy]=useState(false);
+ useEffect(()=>{let live=true;acquireChat().then(async c=>{if(!live)return;setClient(c);const target=new URLSearchParams(window.location.search).get('to');if(target){const d=await chatRequest(target);const ch=c.channel('messaging',d.cid.split(':')[1]);await ch.watch();if(live)setActive(ch);}}).catch(e=>{if(live)setError(e.message);});const {data:{subscription}}=getSupabase().auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){setClient(undefined);setActive(undefined);setError('Sign in to use messaging.');}});return()=>{live=false;subscription.unsubscribe();releaseChat();};},[]);
+ async function find(){setError('');try{const q=search.trim();if(!q){setPeople([]);return;}const {data,error}=await getSupabase().from('profiles').select('id,username,first_name,last_name').eq('onboarded',true).ilike('username',`%${q.replace(/[%_]/g,'')}%`).neq('id',client?.userID||'').limit(20);if(error)throw error;setPeople(data||[]);}catch(e){setError(e instanceof Error?e.message:'Search failed.');}}
+ async function start(id:string){if(!client)return;setBusy(true);setError('');try{const d=await chatRequest(id);const ch=client.channel('messaging',d.cid.split(':')[1]);await ch.watch();setActive(ch);setPeople([]);setSearch('');}catch(e){setError(e instanceof Error?e.message:'Unable to start conversation.');}finally{setBusy(false);}}
+ return <section className={styles.root}><h2>Messages</h2>{error&&<p role="alert">{error}</p>}{!client?<p>{error?'Messaging unavailable.':'Connecting to messaging…'}</p>:<><form className={styles.search} onSubmit={e=>{e.preventDefault();void find();}}><input aria-label="Collector username" placeholder="Find a collector by username" value={search} onChange={e=>setSearch(e.target.value)}/><button>Find collector</button></form>{people.map(p=><button className={styles.person} key={p.id} disabled={busy} onClick={()=>void start(p.id)}>{p.first_name} {p.last_name} · @{p.username}</button>)}<div className={styles.inbox}><Chat client={client}><Inbox active={active} client={client}/></Chat></div></>}</section>;
+}

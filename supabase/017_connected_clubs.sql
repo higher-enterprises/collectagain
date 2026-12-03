@@ -1,0 +1,33 @@
+begin;
+alter table public.collector_clubs add column logo_asset uuid references public.collector_media_assets(id) on delete set null, add column cover_asset uuid references public.collector_media_assets(id) on delete set null;
+create function public.ca_club_brand(c uuid, kind text, asset uuid) returns void language plpgsql security definer set search_path='' as $$ begin
+if coalesce(public.ca_club_role(c),'') not in ('owner','admin') then raise exception 'Not authorized'; end if;
+if asset is not null and not exists(select 1 from public.collector_media_assets where id=asset and owner_id=auth.uid() and resource_type='image') then raise exception 'Invalid asset'; end if;
+if kind='logo' then update public.collector_clubs set logo_asset=asset where id=c; elsif kind='cover' then update public.collector_clubs set cover_asset=asset where id=c; else raise exception 'Invalid kind'; end if;
+end $$;
+revoke all on function public.ca_club_brand(uuid,text,uuid) from public; grant execute on function public.ca_club_brand(uuid,text,uuid) to authenticated;
+create table public.collector_club_post_images(post_id uuid references public.collector_club_posts on delete cascade, asset_id uuid references public.collector_media_assets on delete cascade, primary key(post_id,asset_id));
+create table public.collector_club_likes(post_id uuid references public.collector_club_posts on delete cascade,user_id uuid references public.profiles on delete cascade,primary key(post_id,user_id));
+create table public.collector_club_comments(id uuid primary key default gen_random_uuid(),post_id uuid not null references public.collector_club_posts on delete cascade,author_id uuid not null references public.profiles on delete cascade,parent_id uuid,body text not null check(length(trim(body)) between 1 and 2000),created_at timestamptz not null default now(),unique(id,post_id),foreign key(parent_id,post_id) references public.collector_club_comments(id,post_id) on delete cascade);
+create function public.ca_club_post_member(p uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.collector_club_posts where id=p and public.ca_club_role(club_id) is not null) $$;
+revoke all on function public.ca_club_post_member(uuid) from public; grant execute on function public.ca_club_post_member(uuid) to authenticated;
+alter table public.collector_club_post_images enable row level security;
+create policy read_visible on public.collector_club_post_images for select to authenticated using(exists(select 1 from public.collector_club_posts p where p.id=post_id));
+grant select,insert,delete on public.collector_club_post_images to authenticated;
+alter table public.collector_club_likes enable row level security;
+create policy read_visible on public.collector_club_likes for select to authenticated using(exists(select 1 from public.collector_club_posts p where p.id=post_id));
+grant select,insert,delete on public.collector_club_likes to authenticated;
+alter table public.collector_club_comments enable row level security;
+create policy read_visible on public.collector_club_comments for select to authenticated using(exists(select 1 from public.collector_club_posts p where p.id=post_id));
+grant select,insert,delete on public.collector_club_comments to authenticated;
+create policy image_insert on public.collector_club_post_images for insert to authenticated with check(public.ca_club_post_member(post_id) and exists(select 1 from public.collector_club_posts where id=post_id and author_id=auth.uid()) and exists(select 1 from public.collector_media_assets where id=asset_id and owner_id=auth.uid() and resource_type='image'));
+create policy image_delete on public.collector_club_post_images for delete to authenticated using(exists(select 1 from public.collector_club_posts where id=post_id and author_id=auth.uid()));
+create policy like_insert on public.collector_club_likes for insert to authenticated with check(user_id=auth.uid() and public.ca_club_post_member(post_id));
+create policy like_delete on public.collector_club_likes for delete to authenticated using(user_id=auth.uid());
+create policy comment_insert on public.collector_club_comments for insert to authenticated with check(author_id=auth.uid() and public.ca_club_post_member(post_id));
+create policy comment_delete on public.collector_club_comments for delete to authenticated using(author_id=auth.uid() or exists(select 1 from public.collector_club_posts where id=post_id and public.ca_club_role(club_id) in ('owner','admin')));
+-- Security definer avoids circular RLS between asset and attachment policies.
+create function public.ca_club_asset_visible(a uuid) returns boolean language sql stable security definer set search_path='' as $$ select auth.uid() is not null and (exists(select 1 from public.collector_clubs c where a in(c.logo_asset,c.cover_asset)) or exists(select 1 from public.collector_club_post_images i join public.collector_club_posts p on p.id=i.post_id join public.collector_clubs c on c.id=p.club_id where i.asset_id=a and (c.is_public or public.ca_club_role(c.id) is not null))) $$;
+revoke all on function public.ca_club_asset_visible(uuid) from public; grant execute on function public.ca_club_asset_visible(uuid) to authenticated;
+create policy club_asset_read on public.collector_media_assets for select to authenticated using(public.ca_club_asset_visible(id));
+commit;

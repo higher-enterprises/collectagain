@@ -1,0 +1,1 @@
+export default function Page(){return <section className="landing"><h2>Discussions</h2><p>Share knowledge and talk about collectibles.</p><div className="empty">This section is scaffolded; live member data is not connected yet.</div></section>}

@@ -1,0 +1,3 @@
+'use client';
+import {useEffect,useState} from 'react';import {getSupabase} from '@/lib/supabase';import {useRouter} from 'next/navigation';
+export default function Callback(){const router=useRouter();const [message,M]=useState('Confirming your account…');useEffect(()=>{async function run(){try{const db=getSupabase();const {data:{session}}=await db.auth.getSession();if(!session){M('Verification could not be completed. Please sign in or request a new link.');return}const {data}=await db.from('profiles').select('onboarded').eq('id',session.user.id).maybeSingle();router.replace(data?.onboarded?'/my-collection':'/onboarding')}catch(e){M(String(e))}}void run()},[router]);return <div className="auth-form"><p>{message}</p><a href="/login">Sign in</a></div>}

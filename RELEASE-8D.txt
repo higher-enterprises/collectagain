@@ -1,0 +1,5 @@
+Apply 024 after 023; copy app and components into project root. Restart Next.js.
+Register real published non-demo directory locations in SQL editor:
+insert into public.trademat_locations(directory_location_id,active) values ('DIRECTORY_LOCATION_UUID',true);
+insert into public.trademat_partners(location_id,user_id) values ('TRADEMAT_UUID','PARTNER_PROFILE_UUID');
+Partner portal: /tradespace/partner. Collectors agree to in-person method, propose location/time, other agrees, partner verifies using trade ID and reference, both confirm receipt. Test unauthorized partner, wrong reference, changed proposal, receipt before verification, cancellation, and ordinary shipping/in-person flows. Appointment is not a store booking or inventory guarantee. No distance search, automatic partner onboarding or live database testing included. Cancellation of appointment is unilateral before verification. Use test trades only.

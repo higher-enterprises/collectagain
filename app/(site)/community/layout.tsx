@@ -1,0 +1,2 @@
+import SectionShell from '@/components/section-shell';
+export default function Layout({children}:{children:React.ReactNode}){return <SectionShell title="Community" options={[]} navigation={[{label:'Activity Feed',href:'/community'},{label:'Collectors',href:'/community/collectors'},{label:'Clubs',href:'/community/clubs'},{label:'Discussions',href:'/community/discussions'},{label:'Calendar',href:'/community/calendar'},{label:'Messages',href:'/community/messages'}]} placeholder="Search collectors and posts...">{children}</SectionShell>}

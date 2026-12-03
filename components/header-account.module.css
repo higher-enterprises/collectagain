@@ -1,0 +1,123 @@
+.root {
+  position: relative;
+  flex-shrink: 0;
+}
+.trigger,.loading {
+  width: 36px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e9dfd4;
+  color: #573a25;
+  font-size: 12px;
+  font-weight: 700;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.dot {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #21834b;
+}
+.panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(260px,85vw);
+  background: #fffdfb;
+  border: 1px solid var(--line,#eae5df);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #0002;
+  padding: 8px;
+  z-index: 50;
+  text-align: left;
+}
+.identity {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line,#eae5df);
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+.identity small {
+  color: #666;
+}
+.identity .status {
+  color: #21834b;
+}
+.root .panel a,.root .panel button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+  text-align: left;
+}
+.root .panel a:hover,.root .panel button:hover {
+  background: #f3e7da;
+  color: var(--orange,#df590b);
+}
+.panel button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.panel>small {
+  display: block;
+  padding: 8px;
+  color: #a33;
+}
+.trigger {
+  width: auto;
+  min-width: 36px;
+  display: flex;
+  gap: 7px;
+  cursor: pointer;
+}
+.signedIn {
+  font-size: 11px;
+  white-space: nowrap;
+  color: #21834b;
+  font-weight: 600;
+}
+.root {
+  z-index: 100;
+}
+.panel {
+  z-index: 101;
+}
+@media(max-width:550px) {
+  .signedIn {
+    display: none;
+  }
+}

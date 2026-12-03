@@ -1,0 +1,33 @@
+begin;
+do $$ begin if to_regclass('public.directory_listings') is null or to_regclass('public.collector_notifications') is null then raise exception 'Apply directory and notification migrations first'; end if; end $$;
+create table public.commercial_representatives(id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade, listing_id uuid references public.directory_listings(id) on delete cascade);
+create unique index commercial_rep_unique on public.commercial_representatives(user_id,coalesce(listing_id,'00000000-0000-0000-0000-000000000000'::uuid));
+create table public.commercial_inquiries(id uuid primary key default gen_random_uuid(), customer_id uuid not null references public.profiles(id), listing_id uuid references public.directory_listings(id), product_handle text, created_at timestamptz not null default now(), check ((listing_id is null) <> (product_handle is null)),check(length(product_handle)<=255));
+create table public.commercial_messages(id uuid primary key default gen_random_uuid(), inquiry_id uuid not null references public.commercial_inquiries(id) on delete cascade, sender_id uuid not null references public.profiles(id), body text not null check(length(trim(body)) between 1 and 4000), created_at timestamptz not null default now());
+create index commercial_messages_thread on public.commercial_messages(inquiry_id,created_at);
+alter table public.commercial_representatives enable row level security;
+alter table public.commercial_inquiries enable row level security;
+alter table public.commercial_messages enable row level security;
+revoke all on public.commercial_representatives,public.commercial_inquiries,public.commercial_messages from public,anon,authenticated;
+grant select on public.commercial_inquiries,public.commercial_messages to authenticated;
+create function public.ca_inquiry_access(i uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.commercial_inquiries q where q.id=i and (q.customer_id=auth.uid() or exists(select 1 from public.commercial_representatives r where r.user_id=auth.uid() and r.listing_id is not distinct from q.listing_id))) $$;
+revoke all on function public.ca_inquiry_access(uuid) from public,anon,authenticated;
+grant execute on function public.ca_inquiry_access(uuid) to authenticated;
+create policy inquiry_read on public.commercial_inquiries for select to authenticated using(public.ca_inquiry_access(id));
+create policy inquiry_message_read on public.commercial_messages for select to authenticated using(public.ca_inquiry_access(inquiry_id));
+create function public.ca_inquiry_send(i uuid,b text) returns uuid language plpgsql security definer set search_path='' as $$ declare m uuid; q public.commercial_inquiries%rowtype; r uuid; begin
+if auth.uid() is null or not public.ca_inquiry_access(i) then raise exception 'Access denied'; end if;
+select * into q from public.commercial_inquiries where id=i;
+insert into public.commercial_messages(inquiry_id,sender_id,body) values(i,auth.uid(),trim(b)) returning id into m;
+if q.customer_id=auth.uid() then for r in select user_id from public.commercial_representatives where listing_id is not distinct from q.listing_id loop perform public.ca_notification_emit(r,auth.uid(),'commercial_inquiry',m); end loop; else perform public.ca_notification_emit(q.customer_id,auth.uid(),'commercial_inquiry',m); end if;
+return m; end $$;
+create function public.ca_inquiry_create(l uuid,p text,b text) returns uuid language plpgsql security definer set search_path='' as $$ declare i uuid; begin
+if auth.uid() is null then raise exception 'Sign in required'; end if;
+if l is not null and not exists(select 1 from public.directory_listings where id=l and published and not is_demo) then raise exception 'Business unavailable'; end if;
+if p is not null and p !~ '^[a-zA-Z0-9][a-zA-Z0-9_-]{0,254}$' then raise exception 'Invalid product reference'; end if;
+if not exists(select 1 from public.commercial_representatives where listing_id is not distinct from l) then raise exception 'No representative is available'; end if;
+insert into public.commercial_inquiries(customer_id,listing_id,product_handle) values(auth.uid(),l,p) returning id into i;
+perform public.ca_inquiry_send(i,b); return i; end $$;
+revoke all on function public.ca_inquiry_send(uuid,text),public.ca_inquiry_create(uuid,text,text) from public,anon,authenticated;
+grant execute on function public.ca_inquiry_send(uuid,text),public.ca_inquiry_create(uuid,text,text) to authenticated;
+commit;

@@ -1,0 +1,3 @@
+Homepage fix: delete app/page.tsx from any existing installation before copying these files. The canonical homepage is app/(site)/page.tsx and inherits the shared Header from app/(site)/layout.tsx.
+Source formatting expanded across app, components, lib, CSS, configuration (SQL migration unchanged). TypeScript typecheck passed. Production build and browser verification were not performed.
+This archive excludes .env.local, node_modules, and .next. Retain your existing .env.local privately. For a clean installation, run npm ci, then npm run dev.

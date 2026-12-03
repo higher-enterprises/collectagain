@@ -1,0 +1,10 @@
+1. Run supabase/009_media_assets.sql once in Supabase SQL Editor.
+2. Merge files into project root. Add to root .env.local:
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+SUPABASE_SERVICE_ROLE_KEY=
+Use the existing Supabase project service_role key (server only). Never prefix secrets NEXT_PUBLIC_.
+3. Restart npm run dev. Run npm run typecheck.
+4. Open /my-collection/settings. Upload avatar, cover, collection cover and item photo. Test public profile signed out; private collection images must return 404 to another user. Existing Supabase photos remain readable.
+This release uses authenticated Cloudinary assets and an authorization proxy, not public CDN URLs. Images up to 4 MiB only. No video, transformations, automatic orphan cleanup, upload rate limits or migration of old images yet. Add rate limiting and quota controls before public launch. Live provider and SQL testing required. Stream not included.

@@ -1,0 +1,3 @@
+import SectionShell from '@/components/section-shell';
+import {categories} from '@/lib/catalog';
+export default function Layout({children}:{children:React.ReactNode}){return <SectionShell title="Tradespace" navigation={[{label:'Browse Trademats',href:'/tradespace'},{label:'My Trademats',href:'/tradespace/my-trademats'},{label:'Want Lists',href:'/tradespace/want-lists'},{label:'Trade Offers',href:'/tradespace/offers'},{label:'Trade History',href:'/tradespace/history'},{label:'Saved Trademats',href:'/tradespace/saved'}]} options={categories} placeholder="Search collectors, collectibles and sets...">{children}</SectionShell>}
