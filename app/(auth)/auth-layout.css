@@ -1,0 +1,7 @@
+/* Scoped to the shared authentication layout. */
+.auth-art.ca-login-art { container-type: inline-size; }
+.auth-art .auth-tagline.ca-login-tagline { max-width: none; width: 100%; z-index: 2; font-size: clamp(18px, 6cqw, 60px); letter-spacing: -0.035em; }
+.auth-art .ca-login-tagline .auth-tagline-line { display: block; white-space: nowrap; }
+@media (max-width: 800px) {
+  .auth-art .auth-tagline.ca-login-tagline { font-size: clamp(18px, 5.8cqw, 32px); }
+}
