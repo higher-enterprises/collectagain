@@ -40,7 +40,7 @@ export default function AuthFlow({ mode }: {
             if (error)
                 throw error;
             const { data: profile } = await db.from('profiles').select('onboarded').eq('id', data.user.id).maybeSingle();
-            router.push(profile?.onboarded ? '/my-collection' : '/onboarding');
+            router.replace(profile?.onboarded ? '/' : '/onboarding');
         }
         else if (mode === 'forgot-password') {
             const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: origin + '/reset-password' });
