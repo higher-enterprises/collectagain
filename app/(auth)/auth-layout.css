@@ -5,3 +5,19 @@
 @media (max-width: 800px) {
   .auth-art .auth-tagline.ca-login-tagline { font-size: clamp(18px, 5.8cqw, 32px); }
 }
+
+.auth-art.ca-login-art .ca-five-collage { left: 7%; top: 11%; width: 86%; height: 66%; }
+.auth-art.ca-login-art .ca-five-collage img { position: absolute; object-fit: cover; border: 5px solid white; border-radius: 22px; box-shadow: 0 12px 30px #0002; right: auto; bottom: auto; aspect-ratio: auto; }
+.auth-art.ca-login-art .ca-five-collage img:nth-child(1) { left: 3%; top: 0; width: 48%; height: 53%; transform: rotate(-9deg); z-index: 1; }
+.auth-art.ca-login-art .ca-five-collage img:nth-child(2) { left: 51%; top: 0; width: 46%; height: 53%; transform: rotate(9deg); z-index: 1; }
+.auth-art.ca-login-art .ca-five-collage img:nth-child(3) { left: 29%; top: 34%; width: 44%; height: 51%; transform: rotate(-3deg); z-index: 4; }
+.auth-art.ca-login-art .ca-five-collage img:nth-child(4) { left: 0; top: 55%; width: 43%; height: 43%; transform: rotate(5deg); z-index: 2; }
+.auth-art.ca-login-art .ca-five-collage img:nth-child(5) { left: 59%; top: 55%; width: 41%; height: 43%; transform: rotate(-6deg); z-index: 2; }
+.auth-art.ca-login-art .logo { position: relative; z-index: 5; align-self: flex-start; }
+.auth-art.ca-login-art .ca-login-tagline { z-index: 5; font-size: clamp(18px, 5.2cqw, 60px); }
+@media (max-width: 800px) {
+ .auth-art.ca-login-art { min-height: 0; gap: 20px; }
+ .auth-art.ca-login-art .ca-five-collage { position: relative; left: auto; top: auto; width: 94%; height: auto; aspect-ratio: 1.65; margin: 0 auto; }
+ .auth-art.ca-login-art .ca-five-collage img { border-width: 3px; border-radius: 12px; }
+ .auth-art.ca-login-art .ca-login-tagline { font-size: clamp(18px, 5.2cqw, 36px); }
+}
