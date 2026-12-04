@@ -24,6 +24,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useRef } from 'react';
+import CategoryTree from './category-tree';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 const categoryIcons: Record<string, LucideIcon> = {
@@ -45,7 +46,7 @@ const categoryIcons: Record<string, LucideIcon> = {
     'Other Collectibles': Package,
 };
 
-export const Filters = createContext({ query: '', category: 'All', decade: null as number | null, year: null as number | null, reset: () => { } });
+export const Filters = createContext({ query: '', category: 'All', subcategory: '', decade: null as number | null, year: null as number | null, reset: () => { } });
 export const useFilters = () => useContext(Filters);
 export default function SectionShell({ title, options, placeholder, eras = false, navigation = [], children }: {
     title: string;
@@ -62,12 +63,13 @@ export default function SectionShell({ title, options, placeholder, eras = false
     const showCategoryIcons = path === '/' || path === '/marketplace';
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState('All');
+    const [subcategory,setSubcategory]=useState('');
     const [decade, setDecade] = useState<number | null>(null);
     const [year, setYear] = useState<number | null>(null);
     const [open, setOpen] = useState(false);
     const rail = useRef<HTMLDivElement>(null);
-    const reset = () => { setQuery(''); setCategory('All'); setDecade(null); setYear(null); };
-    return <Filters.Provider value={{ query, category, decade, year, reset }}>
+    const reset = () => { setQuery(''); setCategory('All'); setSubcategory(''); setDecade(null); setYear(null); };
+    return <Filters.Provider value={{ query, category, subcategory, decade, year, reset }}>
         <div className="shell section-shell">
             <aside className={open ? 'open' : ''}>
                 <div className="aside-title">
@@ -76,14 +78,16 @@ export default function SectionShell({ title, options, placeholder, eras = false
                 {navigation.map(n => <Link key={n.href} href={n.href} className={'category ' + (path === n.href ? 'chosen' : '')} aria-current={path === n.href ? 'page' : undefined}>
                     {n.label}
                 </Link>)}
-                {options.length > 0 && ['All', ...options].map(c => {
+                {options.length > 0 && path === '/' && <CategoryTree options={options} category={category} subcategory={subcategory} onSelect={(p,c)=>{setCategory(p);setSubcategory(c);}}/>}
+                {options.length > 0 && path !== '/' && ['All', ...options].map(c => {
                     const CategoryIcon = categoryIcons[c] ?? Package;
 
                     return (
+                        <div key={c}>
                         <button
                             key={c}
                             className={'category ' + (category === c ? 'chosen' : '')}
-                            onClick={() => setCategory(c)}
+                            onClick={() => {setCategory(c);setSubcategory('')}}
                             aria-pressed={category === c}
                         >
                             {showCategoryIcons && (
@@ -91,6 +95,8 @@ export default function SectionShell({ title, options, placeholder, eras = false
                             )}
                             <span>{c}</span>
                         </button>
+
+                        </div>
                     );
                 })}
             </aside>

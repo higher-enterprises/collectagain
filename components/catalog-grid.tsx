@@ -10,13 +10,14 @@ export default function CatalogGrid({ market = false, inventory = [], failed = f
     inventory?: MarketplaceProduct[];
     failed?: boolean;
 }) {
-    const { query, category, decade, year, reset } = useFilters();
+    const { query, category, subcategory, decade, year, reset } = useFilters();
     const [saved, setSaved] = useState<string[]>([]);
     const items: MarketplaceProduct[] = market ? inventory : products.map(p => ({ ...p,
         decade: Math.floor(p.year / 10) * 10, currency: 'USD', image: `/images/${p.id}.webp`,
         available: true, searchText: `${p.name} ${p.category}`.toLowerCase(),
     }));
     const filtered = items.filter(p => (category === 'All' || p.category === category) &&
+        (!subcategory || (!market && products.some(sample=>sample.id===p.id && sample.subcategory===subcategory))) &&
         p.searchText.includes(query.toLowerCase()) &&
         (year !== null ? p.year === year : decade === null || p.decade === decade));
     return <section>
