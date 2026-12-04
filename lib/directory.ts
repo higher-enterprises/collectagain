@@ -6,4 +6,5 @@ export const groups = [
 ];
 export const slugify=(s:string)=>s.toLowerCase().replace(/ & /g,'-').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 export const searchUrl=(category:string)=>'/directory/search?category='+encodeURIComponent(category);
-export type Listing={slug:string;name:string;category:string;city:string;region:string;description:string;image_url:string;specialties:string[];services:string[];latitude:number|null;longitude:number|null;website_url:string|null;email:string|null;featured:boolean;is_demo:boolean;online_only:boolean};
+export type Listing={
+  id: string;slug:string;name:string;category:string;city:string;region:string;description:string;image_url:string;specialties:string[];services:string[];latitude:number|null;longitude:number|null;website_url:string|null;email:string|null;featured:boolean;is_demo:boolean;online_only:boolean};

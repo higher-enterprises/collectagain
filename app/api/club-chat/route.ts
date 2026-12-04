@@ -5,6 +5,11 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function readCollectorName(message: object): string | undefined {
+ if ("collector_name" in message && typeof message.collector_name === "string") return message.collector_name;
+ if ("custom" in message && message.custom && typeof message.custom === "object" && "collector_name" in message.custom && typeof message.custom.collector_name === "string") return message.custom.collector_name;
+ return undefined;
+}
 export async function POST(req:Request){
  try{
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
@@ -26,10 +31,11 @@ export async function POST(req:Request){
  const body=typeof b.text==='string'?b.text.trim():'';if(!body||body.length>2000)return reply({error:'Enter 1–2000 characters.'},400);
  const p=await db.from('profiles').select('username').eq('id',user.id).single();if(p.error)return reply({error:'Profile unavailable.'},403);
  if(!await allowed())return reply({error:'Membership revoked.'},403);
- await channel.sendMessage({text:body,user_id:bot,custom:{collector_id:user.id,collector_name:p.data.username}});
+ const message = {text:body,user_id:bot,collector_id:user.id,collector_name:p.data.username};
+ await channel.sendMessage(message);
  }
  const state=await channel.query({watch:false,state:true,presence:false,messages:{limit:50}});
  if(!await allowed())return reply({error:'Membership revoked.'},403);
- return reply({messages:state.messages.map(m=>({id:m.id,text:m.text,created_at:m.created_at,custom:(m as unknown as {custom?:unknown}).custom}))});
+ return reply({messages:state.messages.map(m=>({id:m.id,text:m.text,created_at:m.created_at,custom:{collector_name:readCollectorName(m)}}))});
  }catch(e){console.error('Club chat failed',e instanceof Error?e.name:'unknown');return reply({error:'Club chat unavailable.'},502);}
 }

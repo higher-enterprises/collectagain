@@ -4,10 +4,10 @@ import {Chat,Channel,ChannelList,Window,ChannelHeader,MessageList,MessageInput,T
 import type {StreamChat,Channel as ChatChannel} from 'stream-chat';
 import {acquireChat,releaseChat,chatRequest} from './chat-session';
 import {getSupabase} from '@/lib/supabase';
-import "stream-chat-react/dist/css/index.css";
+import "stream-chat-react/dist/css/v2/index.css";
 import {ChatExtras,ChatAttachments} from './chat-extras';
 import styles from './collector-messages.module.css';
-function Inbox({active,client}:{active?:ChatChannel;client:StreamChat}){const {setActiveChannel}=useChatContext();useEffect(()=>{if(active)setActiveChannel(active);},[active,setActiveChannel]);return <><ChannelList filters={{type:"messaging",members:{$in:[client.userID!]}}} sort={{last_message_at:-1}} options={{watch:true,state:true,presence:true}}/><Channel Attachment={ChatAttachments}><Window><ChannelHeader/><MessageList/><ChatExtras/><MessageInput maxNumberOfFiles={0}/></Window><Thread/></Channel></>;}
+function Inbox({active,client}:{active?:ChatChannel;client:StreamChat}){const {setActiveChannel}=useChatContext();useEffect(()=>{if(active)setActiveChannel(active);},[active,setActiveChannel]);return <><ChannelList filters={{type:"messaging",members:{$in:[client.userID!]}}} sort={{last_message_at:-1}} options={{watch:true,state:true,presence:true}}/><Channel Attachment={ChatAttachments}><Window><ChannelHeader/><MessageList/><ChatExtras/><MessageInput/></Window><Thread/></Channel></>;}
 export default function CollectorMessages(){
  const [client,setClient]=useState<StreamChat>();const [active,setActive]=useState<ChatChannel>();const [error,setError]=useState('');const [search,setSearch]=useState('');const [people,setPeople]=useState<{id:string;username:string;first_name:string;last_name:string}[]>([]);const [busy,setBusy]=useState(false);
  useEffect(()=>{let live=true;acquireChat().then(async c=>{if(!live)return;setClient(c);const target=new URLSearchParams(window.location.search).get('to');if(target){const d=await chatRequest(target);const ch=c.channel('messaging',d.cid.split(':')[1]);await ch.watch();if(live)setActive(ch);}}).catch(e=>{if(live)setError(e.message);});const {data:{subscription}}=getSupabase().auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){setClient(undefined);setActive(undefined);setError('Sign in to use messaging.');}});return()=>{live=false;subscription.unsubscribe();releaseChat();};},[]);
