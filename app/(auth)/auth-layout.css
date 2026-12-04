@@ -21,3 +21,7 @@
  .auth-art.ca-login-art .ca-five-collage img { border-width: 3px; border-radius: 12px; }
  .auth-art.ca-login-art .ca-login-tagline { font-size: clamp(18px, 5.2cqw, 36px); }
 }
+
+/* Fill the viewport without reserving space for the removed footer. */
+.auth-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.auth-page > .auth-split { flex: 1; min-height: 100vh; min-height: 100dvh; }
