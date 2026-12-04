@@ -1,2 +1,2 @@
-import AuthFlow from '@/components/auth-flow';
-export default function Page(){return <AuthFlow mode="register"/>}
+import {redirect} from 'next/navigation';
+export default function Page(){redirect('/waitlist');}

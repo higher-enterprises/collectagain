@@ -115,7 +115,7 @@ export default function AuthFlow({ mode }: {
         </form>}
         {mode === 'login' && <>
             <Link href="/forgot-password">Forgot password?</Link>
-            <Link className="auth-secondary" href="/register">Create new account</Link>
+            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link>
         </>}
         {mode === 'register' && <Link href="/login">Already have an account? Sign in</Link>}
         {mode === 'forgot-password' && <Link href="/login">Back to sign in</Link>}
