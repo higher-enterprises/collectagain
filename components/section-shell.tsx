@@ -70,7 +70,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
     const rail = useRef<HTMLDivElement>(null);
     const reset = () => { setQuery(''); setCategory('All'); setSubcategory(''); setDecade(null); setYear(null); };
     return <Filters.Provider value={{ query, category, subcategory, decade, year, reset }}>
-        <div className="shell section-shell">
+        <div className="shell section-shell" style={path === '/' ? ({'--sidebar-width':'320px'} as React.CSSProperties) : undefined}>
             <aside className={open ? 'open' : ''}>
                 <div className="aside-title">
                     {title}
