@@ -10,3 +10,15 @@ main.bc-entry{padding:0;margin:0;width:100%;max-width:none;min-height:100dvh;gap
 .bc-entry .bc-actions form button[type="button"]{font-size:12px}
 .bc-entry .bc-login{gap:28px}
 @media(max-width:800px){main.bc-entry{padding:0}.bc-entry .bc-login{min-height:100dvh}}
+
+/* Business login v2: viewport and direct credentials */
+html:has(main.bc-entry),body:has(main.bc-entry){margin:0;padding:0;max-width:none;}
+html body main.bc-entry{margin:0!important;padding:0!important;width:100%;max-width:none;gap:0!important;min-height:100dvh;}
+main.bc-entry > section.bc-art{margin:0!important;padding:0!important;border:0;border-radius:0;min-height:100dvh;}
+.bc-entry .bc-signin-form{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:10px;text-align:left;margin:0;}
+.bc-entry .bc-signin-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;}
+.bc-entry .bc-signin-form input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d8d0c5;border-radius:6px;background:#fff;color:#142020;padding:10px 12px;font:inherit;}
+.bc-entry .bc-signin-form button[type="submit"]{align-self:center;width:200px;max-width:100%;min-height:44px;}
+.bc-entry .bc-signin-form button:disabled{opacity:.65;cursor:wait;}
+.bc-entry .bc-signin-error{color:#a12619;font-size:13px;}
+@media(max-width:800px){main.bc-entry > section.bc-art{display:none;}}
