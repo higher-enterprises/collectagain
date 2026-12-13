@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import {Manrope,Inter} from 'next/font/google';
+const headingFont=Manrope({subsets:['latin'],variable:'--bc-heading'});
+const bodyFont=Inter({subsets:['latin'],variable:'--bc-body'});
 import {useEffect,useState} from 'react';
 import {Building2,MapPin,ShoppingBag,Users,Inbox,Plus,Gavel,Repeat2,PackageCheck} from 'lucide-react';
 import DealerConsignments from '@/components/collection-consignment';
@@ -67,9 +70,10 @@ export default function Page(){
    return()=>{active=false;subscription.unsubscribe();};
  },[db]);
 
- return <main className={styles.page}>
+ return <main className={`${styles.page} ${styles.dashboardV2} ${headingFont.variable} ${bodyFont.variable}`}>
+   <header className={styles.topBar}><strong>Business Center</strong><div><Link href="https://www.collectagain.com">Collector website ↗</Link><details><summary>Account</summary><button onClick={async()=>{const {error}=await db.auth.signOut();if(error){setLoadError(error.message);return;}window.location.assign('/business/login');}}>Sign out</button></details></div></header>
    <header className={styles.heading}>
-     <div><Link className={styles.back} href="/pros">← Pros</Link><h1>My Businesses</h1></div>
+     <div><h1>My Businesses</h1></div>
      <Link className={styles.secondary} href="/business/verify"><Plus size={16}/> Find a business to claim</Link>
    </header>
    {!loading && claims.length>0 && <section className={styles.card}><h2>Business applications</h2>{claims.map(claim=><p key={claim.id}>{new Date(claim.created_at).toLocaleDateString()} · {claim.status==='pending'?'Awaiting verification':claim.status==='approved'?'Approved':'Not approved'}</p>)}</section>}
@@ -89,7 +93,13 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
 }){
  const db=getSupabase();
  const manager=business.role==='manager';
- const [section,setSection]=useState<Section>(manager?'profile':'inbox');
+ const [section,setSection]=useState<Section|'overview'|'verification'>('overview');
+ const [dashboard,setDashboard]=useState<{status:string;products?:number;marketplace?:string}|null>(null);
+ const [dashboardError,setDashboardError]=useState(false);
+ const approved=dashboard?.status==='approved';
+ const allowed=(id:Section)=>manager?(approved||id==='profile'||id==='location'):(approved&&id==='inbox');
+ const currentSection=section==='overview'||section==='verification'||allowed(section)?section:'overview';
+ useEffect(()=>{let active=true;async function load(){try{const {data}=await db.auth.getSession();if(!data.session)throw Error();const r=await fetch(`/api/business/dashboard?listingId=${encodeURIComponent(business.id)}`,{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:'no-store'});if(!r.ok)throw Error();const value=await r.json();if(active){setDashboard(value);setDashboardError(false);}}catch{if(active){setDashboard(null);setDashboardError(true);}}}void load();const timer=setInterval(load,30000);return()=>{active=false;clearInterval(timer);};},[business.id,db]);
  const [messages,setMessages]=useState<Partial<Record<Section,string>>>({});
  const [busy,setBusy]=useState(false);
  const [inquiries,setInquiries]=useState<Inquiry[]>([]);
@@ -114,9 +124,9 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
        ...(representatives.error?{team:representatives.error.message}:{}),
      }));
    }
-   void load();
+   if(approved)void load();
    return()=>{active=false;};
- },[business.id,db,manager,refresh]);
+ },[business.id,db,manager,refresh,approved]);
 
  async function save(area:Section,fn:string,args:Record<string,unknown>,success:string){
    setBusy(true);
@@ -134,13 +144,16 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
 
  return <div className={styles.workspace}>
    <aside className={styles.sidebar}>
+     <Link href="/pros/my-businesses" className={styles.railBrand}>collect<br/>again<span>.</span><small>BUSINESS CENTER</small></Link>
      <label className={styles.businessPicker}>Your businesses
        <select value={business.id} onChange={event=>onSelect(event.target.value)}>
          {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
        </select>
      </label>
      <nav aria-label="Business settings" className={styles.nav}>
-       {sections.filter(item=>manager||item.id==='inbox').map(({id,label,icon:Icon})=>
+       <button aria-current={currentSection==='overview'?'true':undefined} onClick={()=>setSection('overview')}><Building2 size={18}/>Overview</button>
+       <button aria-current={currentSection==='verification'?'true':undefined} onClick={()=>setSection('verification')}><Users size={18}/>Verification</button>
+       {sections.filter(item=>allowed(item.id)).map(({id,label,icon:Icon})=>
          <button type="button" key={id} aria-current={id===section?'true':undefined} onClick={()=>setSection(id)}>
            <Icon size={18} aria-hidden="true"/>{label}
          </button>)}
@@ -148,8 +161,12 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
    </aside>
    <div className={styles.content}>
      <header className={styles.businessHeader}><h2>{business.name}</h2><span>{manager?'Manager':'Representative'}</span></header>
+     {(currentSection==='overview'||currentSection==='verification')&&<section className={styles.card}>
+       <h3>{dashboardError?'Verification status unavailable':!dashboard?'Checking verification…':approved?'Business verified':dashboard.status==='pending'?'Your business is awaiting verification':dashboard.status==='rejected'?'Verification not approved':'Business verification required'}</h3>
+       {!approved?<><p>{dashboard?.status==='pending'?'Your application is under review. Marketplace and additional business tools become available after approval.':'Complete business verification before accessing marketplace tools.'}</p>{dashboard?.status!=='pending'&&<Link className={styles.primary} href="/business/verify">Business verification</Link>}</>:<><p>Manage your business performance and connected sales channels.</p>{currentSection==='overview'&&<><div className={styles.metricGrid}>{[['Available for payout','—'],['Pending payouts','—'],['Net sales (30 days)','—'],['Orders (30 days)','—'],['Marketplace products',dashboard?.products??'—']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><p>Financial metrics appear when their data sources are connected. A dash means unavailable.</p>{manager&&<button className={styles.primary} onClick={()=>setSection('marketplace')}>Manage marketplace</button>}</>}</>}
+     </section>}
      {manager&&<>
-       <section className={styles.card} hidden={section!=='profile'}>
+       <section className={styles.card} hidden={currentSection!=='profile'}>
          <h3>Business profile</h3>
          <p>Update the information collectors see on your Pros listing.</p>
          <form className={styles.form} onSubmit={async event=>{
@@ -169,13 +186,13 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
          </form>
          <div className={styles.subsection}><ProProfileSettings listingId={business.id}/></div>
        </section>
-       <div hidden={section!=='location'}><ProLocationSettings listingId={business.id}/></div>
-       {section==='marketplace'&&<ProMercurSettings listingId={business.id}/>}
-       <div hidden={section!=='shopify'}><ProShopifySettings listingId={business.id}/></div>
-       <div hidden={section!=='auctions'}><ProCommerceSettings listingId={business.id} area="auctions"/></div>
-       <div hidden={section!=='trade'}><ProCommerceSettings listingId={business.id} area="trade"/></div>
-       <div hidden={section!=='consignments'}><DealerConsignments listingId={business.id}/></div>
-       <section className={styles.card} hidden={section!=='team'}>
+       <div hidden={currentSection!=='location'}><ProLocationSettings listingId={business.id}/></div>
+       {approved&&currentSection==='marketplace'&&<ProMercurSettings listingId={business.id}/>}
+       {approved&&currentSection==='shopify'&&<div><ProShopifySettings listingId={business.id}/></div>}
+       {approved&&currentSection==='auctions'&&<div><ProCommerceSettings listingId={business.id} area="auctions"/></div>}
+       {approved&&currentSection==='trade'&&<div><ProCommerceSettings listingId={business.id} area="trade"/></div>}
+       {approved&&currentSection==='consignments'&&<div><DealerConsignments listingId={business.id}/></div>}
+       <section className={styles.card} hidden={!approved||currentSection!=='team'}>
          <h3>Team access</h3>
          <p>Manage the Collect Again accounts that can represent this location.</p>
          {!staffLoaded&&<p role="status">Loading team…</p>}
@@ -199,7 +216,7 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
          {messages.team&&<p role="status">{messages.team}</p>}
        </section>
      </>}
-     <section className={styles.card} hidden={section!=='inbox'}>
+     <section className={styles.card} hidden={!approved||currentSection!=='inbox'}>
        <h3>Business inbox</h3>
        <div className={styles.counts}>{statuses.map(status=><span key={status}><strong>{inquiries.filter(item=>item.status===status).length}</strong> {status}</span>)}</div>
        {!staffLoaded?<p role="status">Loading inquiries…</p>:!inquiries.length&&!messages.inbox&&<p>No inquiries yet.</p>}
