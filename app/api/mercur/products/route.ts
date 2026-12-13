@@ -11,7 +11,14 @@ type Variant={id:string;title:string;sku:string|null;price:{amount:string;curren
 type Product={id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
 const fields=`id title description images(first:50){nodes{url}} variants(first:100){nodes{id title sku price{amount currencyCode} quantityAvailable selectedOptions{name value}} pageInfo{hasNextPage}}`;
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status});
-const post=(path:string,body:unknown)=>mercurFetch<{product:{id:string;handle:string;metadata?:Record<string,unknown>}}>(path,{method:'POST',body:JSON.stringify(body)});
+class ProductWriteError extends Error {constructor(public status:number,message:string){super(message);}}
+async function post(path:string,body:unknown){
+ const base=process.env.MERCUR_BACKEND_URL,key=process.env.MERCUR_SECRET_API_KEY;
+ if(!base||!key)throw new Error('Mercur configuration missing');
+ const r=await fetch(base.replace(/\/$/,'')+path,{method:'POST',headers:{Authorization:`Basic ${key}`,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(!r.ok){const detail=await r.json().catch(()=>({}));const msg=typeof detail.message==='string'?detail.message.slice(0,350):'Request rejected';console.error('Mercur product write',r.status,msg);throw new ProductWriteError(r.status,r.status===400||r.status===422?`Mercur validation (${r.status}): ${msg}`:`Mercur product write failed (${r.status})`);}
+ return await r.json() as {product:{id:string;handle:string;metadata?:Record<string,unknown>}};
+}
 async function run(req:NextRequest){
  try{
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
@@ -80,11 +87,12 @@ async function run(req:NextRequest){
  if(old.data)return reply({error:'Previous creation unresolved; administrator must reconcile before retrying'},409);
  const options=new Map<string,Set<string>>();for(const v of snapshot.variants.nodes)for(const o of v.selectedOptions){if(!options.has(o.name))options.set(o.name,new Set());options.get(o.name)!.add(o.value);}
  const reserved=await db.from('ca_commerce_products').insert({listing_id:id,source_key:sourceKey,snapshot});if(reserved.error)return reply({error:'Import already started'},409);
- const result=await post('/admin/products',{...productFields,handle,external_id:handle,status:'draft',seller_ids:[seller.id],options:Array.from(options,([title,values])=>({title,values:Array.from(values)})),variants:snapshot.variants.nodes.map(v=>({title:v.title,sku:v.sku||null,options:Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value])),metadata:{ca_source_variant_id:v.id}}))});
+ let result:Awaited<ReturnType<typeof post>>;
+ try{result=await post('/admin/products',{...productFields,handle,external_id:handle,status:'draft',seller_ids:[seller.id],options:Array.from(options,([title,values])=>({title,values:Array.from(values)})),variants:snapshot.variants.nodes.map(v=>({title:v.title,sku:v.sku||null,options:Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value])),metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
  const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/products?id=${encodeURIComponent(result.product.id)}&seller_id=${encodeURIComponent(seller.id)}`);
  if(!owned.products.some(p=>p.id===result.product.id))return reply({error:'Seller assignment not verified; administrator must reconcile draft'},409);
  const saved=await db.from('ca_commerce_products').update({product_id:result.product.id}).eq('listing_id',id).eq('source_key',sourceKey);if(saved.error)throw saved.error;
  return reply({productId:result.product.id});
- }catch(e){console.error('Commerce draft operation',e instanceof Error?e.message.slice(0,200):'Database error');return reply({error:'Commerce operation failed. Check server logs; do not retry unresolved creations.'},502);}
+ }catch(e){console.error('Commerce draft operation',e instanceof Error?e.message.slice(0,200):'Database error');return reply({error:e instanceof ProductWriteError?e.message:'Commerce operation failed. Check server logs; do not retry unresolved creations.'},502);}
 }
 export const GET=run;export const POST=run;

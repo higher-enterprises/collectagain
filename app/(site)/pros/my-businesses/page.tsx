@@ -76,7 +76,7 @@ export default function Page(){
      <div><h1>My Businesses</h1></div>
      <Link className={styles.secondary} href="/business/verify"><Plus size={16}/> Find a business to claim</Link>
    </header>
-   {!loading && claims.length>0 && <section className={styles.card}><h2>Business applications</h2>{claims.map(claim=><p key={claim.id}>{new Date(claim.created_at).toLocaleDateString()} · {claim.status==='pending'?'Awaiting verification':claim.status==='approved'?'Approved':'Not approved'}</p>)}</section>}
+   {!loading && claims.some(claim=>claim.status!=='approved') && <section className={styles.card}><h2>Business applications</h2>{claims.filter(claim=>claim.status!=='approved').map(claim=><p key={claim.id}>{new Date(claim.created_at).toLocaleDateString()} · {claim.status==='pending'?'Awaiting verification':claim.status==='approved'?'Approved':'Not approved'}</p>)}</section>}
    {loading?<p role="status">Loading your businesses…</p>:loadError?<p role="alert">{loadError}</p>:business?
      <BusinessWorkspace key={business.id} business={business} businesses={businesses} onSelect={setSelectedId}
        onSave={updated=>setBusinesses(items=>items.map(item=>item.id===updated.id?updated:item))}/>: 
@@ -98,7 +98,7 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
  const [dashboardError,setDashboardError]=useState(false);
  const approved=dashboard?.status==='approved';
  const allowed=(id:Section)=>manager?(approved||id==='profile'||id==='location'):(approved&&id==='inbox');
- const currentSection=section==='overview'||section==='verification'||allowed(section)?section:'overview';
+ const currentSection=section==='overview'||(!approved&&section==='verification')||(section!=='verification'&&allowed(section))?section:'overview';
  useEffect(()=>{let active=true;async function load(){try{const {data}=await db.auth.getSession();if(!data.session)throw Error();const r=await fetch(`/api/business/dashboard?listingId=${encodeURIComponent(business.id)}`,{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:'no-store'});if(!r.ok)throw Error();const value=await r.json();if(active){setDashboard(value);setDashboardError(false);}}catch{if(active){setDashboard(null);setDashboardError(true);}}}void load();const timer=setInterval(load,30000);return()=>{active=false;clearInterval(timer);};},[business.id,db]);
  const [messages,setMessages]=useState<Partial<Record<Section,string>>>({});
  const [busy,setBusy]=useState(false);
@@ -152,7 +152,7 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
      </label>
      <nav aria-label="Business settings" className={styles.nav}>
        <button aria-current={currentSection==='overview'?'true':undefined} onClick={()=>setSection('overview')}><Building2 size={18}/>Overview</button>
-       <button aria-current={currentSection==='verification'?'true':undefined} onClick={()=>setSection('verification')}><Users size={18}/>Verification</button>
+       {!approved&&<button aria-current={currentSection==='verification'?'true':undefined} onClick={()=>setSection('verification')}><Users size={18}/>Verification</button>}
        {sections.filter(item=>allowed(item.id)).map(({id,label,icon:Icon})=>
          <button type="button" key={id} aria-current={id===section?'true':undefined} onClick={()=>setSection(id)}>
            <Icon size={18} aria-hidden="true"/>{label}
@@ -160,9 +160,9 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
      </nav>
    </aside>
    <div className={styles.content}>
-     <header className={styles.businessHeader}><h2>{business.name}</h2><span>{manager?'Manager':'Representative'}</span></header>
+     {currentSection!=='marketplace'&&<header className={styles.businessHeader}><h2>{business.name}</h2><span>{manager?'Manager':'Representative'}</span></header>}
      {(currentSection==='overview'||currentSection==='verification')&&<section className={styles.card}>
-       <h3>{dashboardError?'Verification status unavailable':!dashboard?'Checking verification…':approved?'Business verified':dashboard.status==='pending'?'Your business is awaiting verification':dashboard.status==='rejected'?'Verification not approved':'Business verification required'}</h3>
+       <h3>{dashboardError?'Verification status unavailable':!dashboard?'Checking verification…':approved?'Business overview':dashboard.status==='pending'?'Your business is awaiting verification':dashboard.status==='rejected'?'Verification not approved':'Business verification required'}</h3>
        {!approved?<><p>{dashboard?.status==='pending'?'Your application is under review. Marketplace and additional business tools become available after approval.':'Complete business verification before accessing marketplace tools.'}</p>{dashboard?.status!=='pending'&&<Link className={styles.primary} href="/business/verify">Business verification</Link>}</>:<><p>Manage your business performance and connected sales channels.</p>{currentSection==='overview'&&<><div className={styles.metricGrid}>{[['Available for payout','—'],['Pending payouts','—'],['Net sales (30 days)','—'],['Orders (30 days)','—'],['Marketplace products',dashboard?.products??'—']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><p>Financial metrics appear when their data sources are connected. A dash means unavailable.</p>{manager&&<button className={styles.primary} onClick={()=>setSection('marketplace')}>Manage marketplace</button>}</>}</>}
      </section>}
      {manager&&<>
