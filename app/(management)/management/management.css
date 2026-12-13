@@ -8,3 +8,18 @@
 .mg-entry .mg-login-card{width:min(100%,420px);padding:40px;background:#292f2c;border:1px solid #414944;border-radius:14px;align-self:center;justify-self:center}
 .mg-login-brand{color:#fff;margin-bottom:28px}.mg-login-brand .mg-brand{padding:0;line-height:.86;font-size:34px}.mg-login-brand .mg-brand small{color:#b7bfba;font-size:10px;letter-spacing:1.6px}
 .mg-entry h1{font-size:25px;letter-spacing:-.8px;margin:0 0 10px}.mg-login-intro{color:#b7bfba;line-height:1.6;margin:0 0 10px}.mg-entry form{gap:4px}.mg-entry label{font-weight:500;margin:8px 0}.mg-entry input{width:100%;min-height:46px;background:#202523;color:#f5f6f5;border-color:#49524d}.mg-entry input:focus-visible{outline:2px solid #a9430e;outline-offset:2px}.mg-entry button{width:100%;min-height:46px;background:#a9430e;margin-top:12px}.mg-entry button:hover:not(:disabled){background:#923908}.mg-entry [role=alert]{color:#ffb4a2;overflow-wrap:anywhere}@media(max-width:480px){.mg-entry .mg-login-card{padding:28px}}
+
+/* CA compact dashboard layout v1 */
+
+main.mg.mg-shell{box-sizing:border-box;display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;gap:0;padding:0;margin:0;width:100%;max-width:none;min-height:100dvh}
+.mg-shell>aside{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;position:sticky;top:0;width:240px;height:100dvh;max-height:100dvh;overflow-y:auto;padding:24px 16px}
+.mg-shell>aside>*{flex:0 0 auto}
+.mg-shell>aside>nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:auto;min-height:0;max-height:none;flex:0 0 auto;align-content:start}
+.mg-shell>aside>nav>button{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:42px;min-height:42px;max-height:42px;padding:0 12px;line-height:1.25;font-size:14px;letter-spacing:0;text-align:left;white-space:nowrap}
+.mg-shell>aside>nav>button svg{flex-shrink:0}
+.mg-shell .mg-work{min-width:0}
+.mg-shell .mg-work>header{height:64px;padding:0 32px;letter-spacing:0}
+.mg-shell .mg-work>article{padding:32px;min-width:0}
+.mg-shell h1{font-size:28px;line-height:1.2;letter-spacing:-.025em}
+.mg-shell h2{line-height:1.3;letter-spacing:-.015em}
+@media(max-width:800px){main.mg.mg-shell{grid-template-columns:minmax(0,1fr)}.mg-shell>aside{position:static;width:100%;height:auto;max-height:none}.mg-shell>aside>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mg-shell>aside>nav>button{white-space:normal;font-size:13px}.mg-shell .mg-work>header{height:auto;min-height:56px;padding:12px;flex-wrap:wrap}.mg-shell .mg-work>article{padding:16px}}
