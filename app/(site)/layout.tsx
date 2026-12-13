@@ -37,7 +37,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     }, []);
     const level = routeAccess(path);
     useEffect(() => {
-        if (membership === 'visitor' && level !== 'public') router.replace('/login?next=' + encodeURIComponent(path));
+        if (membership === 'visitor' && level !== 'public') router.replace((window.location.hostname === 'business.collectagain.com' ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
     }, [membership, level, path, router]);
     if (level !== 'public' && membership === null) return <><Header membership="visitor"/><main className="site-frame" aria-busy="true" style={{minHeight:480}}/></>;
     if (!permits(level, membership ?? 'visitor')) {
