@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
     async redirects() {
         return [
+            { source: '/', has: [{ type: 'host', value: 'manage.collectagain.com' }], destination: '/management', permanent: false },
+            { source: '/login', has: [{ type: 'host', value: 'manage.collectagain.com' }], destination: '/management', permanent: false },
+
             {
                 source: '/',
                 has: [
