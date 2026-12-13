@@ -88,7 +88,7 @@ export default function AuthFlow({ mode }: {
         B(false);
     } }
     const titles: Record<string, string> = { login: 'Welcome back.', register: step === 0 ? 'What’s your name?' : 'Create your account.', onboarding: ['Choose your collector name.', 'What do you collect?', 'Create your first collection.'][step], verify: 'Check your email.', 'forgot-password': 'Find your account.', 'reset-password': 'Choose a new password.' };
-    return <div className="auth-form">
+    return <div className={mode === 'login' ? "auth-form ca-collector-login" : "auth-form"}>
         <div className="eyebrow">COLLECT AGAIN</div>
         <h2>
             {titles[mode]}
@@ -118,8 +118,8 @@ export default function AuthFlow({ mode }: {
             {step > 0 && <button type="button" className="auth-secondary" onClick={() => S(step - 1)}>Back</button>}
         </form>}
         {mode === 'login' && <>
-            <Link href="/forgot-password">Forgot password?</Link>
-            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link><Link href="/marketplace">Explore as a guest →</Link><Link href="/business/login">Claim your business</Link>
+            <Link className="ca-forgot" href="/forgot-password">Forgot password?</Link>
+            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link><Link className="ca-login-link" href="/marketplace"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explore as a guest</Link><a className="ca-login-link" href="https://business.collectagain.com"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 9l2-5h14l2 5v3H3zM5 12v8h14v-8M10 20v-5h4v5"/></svg>Claim your business</a>
         </>}
         {mode === 'register' && <Link href="/login">Already have an account? Sign in</Link>}
         {mode === 'forgot-password' && <Link href="/login">Back to sign in</Link>}

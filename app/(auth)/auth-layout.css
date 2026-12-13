@@ -29,3 +29,20 @@
 .auth-public-nav { position: relative; z-index: 5; display: flex; flex-wrap: wrap; gap: 20px; margin: 16px 0; font-size: 14px; }
 .auth-public-nav a { color: inherit; text-decoration: none; }
 .auth-public-nav a:hover { text-decoration: underline; }
+
+/* Collector authentication refinements */
+.auth-art.ca-login-art .ca-login-header {display:flex;align-items:center;gap:clamp(20px,4vw,64px);position:relative;z-index:6;flex-wrap:wrap;}
+.ca-login-header .auth-public-nav {margin:0;gap:clamp(12px,2vw,28px);align-items:center;}
+.auth-art.ca-login-art .ca-five-collage {left:15%;top:18%;width:70%;height:58%;}
+.auth-art.ca-login-art .ca-five-collage img {border-width:3px;border-radius:14px;box-shadow:none;}
+.auth-art.ca-login-art .ca-five-collage img:nth-child(1) {left:2%;top:4%;width:42%;height:40%;transform:rotate(-7deg);}
+.auth-art.ca-login-art .ca-five-collage img:nth-child(2) {left:65%;top:2%;width:30%;height:45%;transform:rotate(7deg);}
+.auth-art.ca-login-art .ca-five-collage img:nth-child(3) {left:36%;top:15%;width:28%;height:72%;transform:rotate(-3deg);}
+.auth-art.ca-login-art .ca-five-collage img:nth-child(4) {left:5%;top:52%;width:34%;height:44%;transform:rotate(5deg);}
+.auth-art.ca-login-art .ca-five-collage img:nth-child(5) {left:65%;top:53%;width:30%;height:43%;transform:rotate(-5deg);}
+.auth-panel .ca-collector-login {gap:12px;}
+.ca-collector-login .auth-primary,.ca-collector-login .auth-secondary {width:fit-content;min-width:150px;max-width:100%;justify-self:start;padding:10px 24px;}
+.auth-panel .ca-collector-login > a {text-align:left;justify-self:start;}
+.auth-panel .ca-collector-login > .ca-forgot {font-size:11px;margin-top:-8px;line-height:1.4;}
+.ca-collector-login .ca-login-link {display:inline-flex;align-items:center;gap:8px;}
+@media(max-width:800px){.auth-art.ca-login-art .ca-five-collage {position:relative;left:auto;top:auto;width:85%;height:auto;aspect-ratio:1.6;margin:12px auto;}.ca-login-header .auth-public-nav {font-size:12px;}}
