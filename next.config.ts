@@ -2,6 +2,18 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
     async redirects() {
         return [
+            {
+                source: '/',
+                has: [
+                    {
+                        type: 'host',
+                        value: 'business.collectagain.com',
+                    },
+                ],
+                destination: '/business/login',
+                permanent: false,
+            },
+
             // COLLECT AGAIN SILENT LAUNCH
             ...(['community', 'tradespace', 'marketplace', 'wallet'] as const)
                 .filter(section => (process.env.COLLECTAGAIN_COMING_SOON ?? 'community,tradespace,wallet').split(',').map(v => v.trim()).includes(section))
