@@ -17,7 +17,7 @@ async function run(req:NextRequest){
  const manager=await auth.rpc('ca_business_manager',{l:id});
  if(manager.error||manager.data!==true)return reply({error:'Manager access required'},403);
  const db=createClient(url,key,{auth:{persistSession:false}});
- const claim=await db.from('business_claims').select('id').eq('listing_id',id).eq('status','approved').not('reviewed_at','is',null).not('proof_path','is',null).limit(1);
+ const claim=await db.from('business_claims').select('id').eq('listing_id',id).eq('status','approved').not('reviewed_at','is',null).not('reviewed_by','is',null).or('proof_path.not.is.null,review_note.like.Administrator attested evidence review: *').limit(1);
  if(claim.error)throw claim.error;
  if(!claim.data?.length)return reply({error:'Documented business approval required'},403);
  const listing=await db.from('directory_listings').select('id,name').eq('id',id).eq('published',true).eq('is_demo',false).single();
