@@ -4,6 +4,8 @@ const config: NextConfig = {
         return [
             { source: '/', has: [{ type: 'host', value: 'manage.collectagain.com' }], destination: '/management', permanent: false },
             { source: '/login', has: [{ type: 'host', value: 'manage.collectagain.com' }], destination: '/management', permanent: false },
+            
+            
 
             {
                 source: '/',
