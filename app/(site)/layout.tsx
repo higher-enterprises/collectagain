@@ -35,10 +35,18 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         void verify();
         return () => { active = false; subscription.unsubscribe(); };
     }, []);
-    const level = routeAccess(path);
+    const businessVerify = path === '/business/verify';
+    const businessDashboard = path === '/pros/my-businesses';
+    const level = businessVerify ? 'public' : businessDashboard ? 'registered' : routeAccess(path);
     useEffect(() => {
-        if (membership === 'visitor' && level !== 'public') router.replace((window.location.hostname === 'business.collectagain.com' ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
+        if (membership === 'visitor' && level !== 'public') router.replace((businessDashboard ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
     }, [membership, level, path, router]);
+    if (businessVerify) return <>{children}</>;
+    if (businessDashboard) {
+        if (membership === null) return <main aria-busy="true">Loading Business Center…</main>;
+        if (membership === 'visitor') return null;
+        return <>{children}</>;
+    }
     if (level !== 'public' && membership === null) return <><Header membership="visitor"/><main className="site-frame" aria-busy="true" style={{minHeight:480}}/></>;
     if (!permits(level, membership ?? 'visitor')) {
         if (membership === 'visitor') return null;

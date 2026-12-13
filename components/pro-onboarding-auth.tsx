@@ -29,7 +29,7 @@ export default function ProOnboardingAuth({ children, returnPath = "/business/lo
             const db = getSupabase();
             const result = register ? await db.auth.signUp({ email, password, options: {
                 data: { first_name: form.get('first'), last_name: form.get('last') },
-                emailRedirectTo: window.location.origin + returnPath + (returnPath === "/business/verify" ? "" : window.location.search),
+                emailRedirectTo: (window.location.hostname === "localhost" ? window.location.origin : "https://business.collectagain.com") + returnPath + window.location.search,
             } }) : await db.auth.signInWithPassword({ email, password });
             if (result.error) throw result.error;
             if (!result.data.session) setMessage('Check your email to verify your account and return to this business application.');

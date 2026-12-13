@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import ProOnboardingAuth from '@/components/pro-onboarding-auth';
 import { getSupabase } from '@/lib/supabase';
 import { groups } from '@/lib/directory';
 import { ProLocationFields, proLocationValues } from '@/components/pro-location-settings';
@@ -17,16 +18,17 @@ export default function Page() {
     const db = getSupabase();
     const [step, setStep] = useState(0);
     const [account, setAccount] = useState<string | null>(null);
-    const [emailSent, setEmailSent] = useState(false);
+    const [authReady, setAuthReady] = useState(false);
+    const [resumeReady, setResumeReady] = useState(false);
+    const [draftFound, setDraftFound] = useState(false);
+    const [password, setPassword] = useState('');
     async function accountNext() {
         setBusy(true); setMessage('');
         try {
             await saveDraft({chosen,details,representative,evidence,files,authorized});
-            const {data:{user}} = await db.auth.getUser();
-            if(user) { setAccount(user.email ?? ''); return; }
-            const r = await db.auth.signInWithOtp({email:representative.email.trim(),options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+'/business/verify?resume=1',data:{first_name:representative.name.split(' ')[0],last_name:representative.name.split(' ').slice(1).join(' ')}}});
+            const r = await db.auth.signInWithPassword({email:representative.email.trim(),password});
             if(r.error) throw r.error;
-            setEmailSent(true);
+            setAccount(r.data.user?.email ?? null); setPassword('');
         } catch(err) {setMessage((err as Error).message);} finally {setBusy(false);}
     }
     const [results, setResults] = useState<Candidate[]>([]);
@@ -49,18 +51,17 @@ export default function Page() {
 
         void (async()=>{
             const params=new URLSearchParams(window.location.search);
-            if(params.has('resume')) {
-                const draft=await loadDraft();
-                if(draft){setChosen(draft.chosen);setDetails(draft.details);setRepresentative(draft.representative);setEvidence(draft.evidence);setFiles(draft.files);setAuthorized(draft.authorized);setStep(6);}
-                else setMessage('Open the confirmation link in the browser where you started your application.');
-                const code=params.get('code'); if(code) await db.auth.exchangeCodeForSession(code);
-                const {data:{user}}=await db.auth.getUser();setAccount(user?.email??null);
-                return;
-            }
+            const code=params.get('code');
+            if(code) { const result=await db.auth.exchangeCodeForSession(code); if(result.error) setMessage(result.error.message); }
+            const {data:{user}}=await db.auth.getUser();
+            setAccount(user?.email??null); setAuthReady(true);
+            const draft=await loadDraft();
+            if(draft){setDraftFound(true);setChosen(draft.chosen);setDetails(draft.details);setRepresentative(draft.representative);setEvidence(draft.evidence);setFiles(draft.files);setAuthorized(draft.authorized);setStep(6);setResumeReady(true);return;}
+            setResumeReady(true);
             const slug=params.get('claim');
             if(slug){const r=await db.from('directory_listings').select('id,slug,name,city,region,postal_code').eq('slug',slug).eq('published',true).eq('is_demo',false).maybeSingle();if(r.data){setChosen(r.data);setStep(2);}}
-        })().catch(err=>setMessage(String(err)));
-        const { data: { subscription } } = db.auth.onAuthStateChange(() => { setTimeout(() => void db.auth.getUser().then(({data})=>setAccount(data.user?.email??null)), 0); });
+        })().catch(err=>{setMessage(String(err));setAuthReady(true);setResumeReady(true);});
+        const { data: { subscription } } = db.auth.onAuthStateChange(() => { setTimeout(() => void db.auth.getUser().then(({data})=>{setAccount(data.user?.email??null);setAuthReady(true);}), 0); });
         return () => subscription.unsubscribe();
     }, []);
     async function candidates(name: string, zip = '', phone = '', city = '') {
@@ -94,6 +95,7 @@ export default function Page() {
         try {
             const { data: { user } } = await db.auth.getUser();
             if (!user) throw Error('Sign in required');
+            if (user.email?.trim().toLowerCase() !== representative.email.trim().toLowerCase()) throw Error('Sign in with the representative email before submitting.');
             const documents = [];
             for (const file of files) {
                 const path = `${user.id}/${crypto.randomUUID()}`;
@@ -103,13 +105,15 @@ export default function Page() {
             }
             const r = await db.rpc('ca_submit_claim_documents', { l: chosen?.id ?? null, p: details, e: evidence || 'Authorized business representative', representative, documents });
             if (r.error) throw r.error;
-            await clearDraft(); setFiles([]); setStep(4);
+            await clearDraft(); setDraftFound(false); setFiles([]); setStep(4);
         } catch (err) { setMessage((err as Error).message); }
         finally { setBusy(false); }
     }
     const matches = results.map(r => <div className={w.result} key={r.id}><div><strong>{r.name}</strong><small>{r.city}, {r.region} {r.postal_code}</small></div><button className={s.secondary} onClick={() => choose(r)}>Claim</button></div>);
     const current = step === 4 ? 4 : step === 6 ? 3 : step === 3 ? 2 : step === 2 ? 1 : 0;
 
+    if (!authReady || !resumeReady) return <main className={w.shell}><p role="status">Checking your account…</p></main>;
+    if (!account && !draftFound) return <main className={w.shell}><header className={w.header}><Link className={`logo ${w.logo}`} href="/business/login">collect<br/>again<span>.</span></Link></header><div className={w.center}><section className={`${s.panel} ${w.panel}`}><ProOnboardingAuth returnPath="/business/verify"><p>Opening your application…</p></ProOnboardingAuth>{message && <p role="alert">{message}</p>}</section></div></main>;
     return <main className={w.shell}>
         <header className={w.header}><Link className={`logo ${w.logo}`} href="/business/login" aria-label="Collect Again Business Center">collect<br/>again<span>.</span></Link>
         <ol className={w.steps} aria-label="Application progress">{['Business','Confirm','Verify','Account','Submitted'].map((label,i)=><li key={label} aria-current={i===current?'step':undefined} data-done={i<current}><span>{i<current?'✓':i+1}</span><small>{label}</small></li>)}</ol></header>
@@ -123,7 +127,7 @@ export default function Page() {
             {step === 1 && <form className={s.form} onSubmit={newDetails}><label>Business name<input name="name" required maxLength={150} defaultValue={String(details.name ?? '')} /></label><label>Category<select name="category">{groups.map(g => <optgroup key={g.name} label={g.name}>{g.items.map(c => <option key={c}>{c}</option>)}</optgroup>)}</select></label><ProLocationFields /><button className={s.button} disabled={busy}>Check for existing listings</button></form>}
             {step === 5 && <><p>These businesses may already be listed. Select yours, or continue if none are correct. An administrator will review potential duplicates.</p><div className={w.results}>{matches}</div><button className={s.secondary} onClick={() => { setChosen(null); setStep(2); }}>None of these is my business</button></>}
             {step === 2 && <><h3>{chosen?.name ?? String(details.name)}</h3><p>{chosen?.city ?? String(details.city)}, {chosen?.region ?? String(details.state)}</p><p>Ownership must be verified before you can manage this profile.</p><div className={w.nav}><button className={s.secondary} onClick={()=>setStep(chosen?0:1)}>Previous</button><button className={s.button} onClick={()=>setStep(3)}>Next</button></div></>}
-            {step === 3 && <form className={s.form} onSubmit={e=>{e.preventDefault(); if(!files.length){setMessage('Add at least one supporting document.');return;} setMessage('');setStep(6);void db.auth.getUser().then(({data})=>setAccount(data.user?.email??null));}}>
+            {step === 3 && <form className={s.form} onSubmit={e=>{e.preventDefault(); if(!files.length){setMessage('Add at least one supporting document.');return;} setMessage('');setBusy(true);void saveDraft({chosen,details,representative,evidence,files,authorized}).then(()=>{setDraftFound(true);setStep(6);}).catch(err=>setMessage(String(err))).finally(()=>setBusy(false));}}>
                 <div className={w.summary}><strong>{chosen?.name ?? String(details.name)}</strong><p>{chosen?.city ?? String(details.city)}, {chosen?.region ?? String(details.state)} {chosen?.postal_code ?? String(details.zip ?? '')}</p></div>
                 <h3>Authorized representative</h3><div className={w.fields}>
                 <label>Full name<input required maxLength={150} value={representative.name} onChange={e=>setRepresentative({...representative,name:e.target.value})}/></label>
@@ -135,9 +139,13 @@ export default function Page() {
                 {files.map((f,i)=><div className={w.result} key={i}><span>{f.name} · {Math.ceil(f.size/1024)} KB</span><button type="button" className={s.secondary} onClick={()=>{const url=URL.createObjectURL(f);window.open(url,'_blank','noopener,noreferrer');setTimeout(()=>URL.revokeObjectURL(url),60000);}}>Preview</button><button type="button" className={s.secondary} onClick={()=>setFiles(old=>old.filter((_,j)=>j!==i))}>Remove</button></div>)}
                 <label>Additional information (optional)<textarea maxLength={1800} value={evidence} onChange={e=>setEvidence(e.target.value)}/></label>
                 <label className={w.authorization}><input type="checkbox" required checked={authorized} onChange={e=>setAuthorized(e.target.checked)}/> I am authorized to represent this business.</label>
-                <div className={w.nav}><button type="button" className={s.secondary} onClick={()=>setStep(2)}>Previous</button><button className={s.button}>Next</button></div>
+                <div className={w.nav}><button type="button" className={s.secondary} onClick={()=>setStep(2)}>Previous</button><button className={s.button} disabled={busy}>Next</button></div>
             </form>}
-            {step === 6 && <><p>{account ? `Connect ${chosen?.name ?? String(details.name)} to your account (${account}).` : emailSent ? 'Check your email and open the confirmation link to continue.' : `Continue with ${representative.email}. We will securely confirm your email and use your existing account or create one if needed.`}</p><div className={w.nav}><button className={s.secondary} disabled={busy} onClick={()=>setStep(3)}>Previous</button><button className={s.button} disabled={busy||emailSent&&!account} onClick={()=>void (account?submit():accountNext())}>Next</button></div></>}
+            {step === 6 && <><p>{account ? `Connect ${chosen?.name ?? String(details.name)} to your account (${account}).` : `Sign in with your existing account (${representative.email}).`}</p>
+                {!account && <form className={s.form} onSubmit={e=>{e.preventDefault();void accountNext();}}><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className={s.button} disabled={busy}>Sign in</button><Link href="/forgot-password">Forgot password?</Link><button type="button" className={s.secondary} onClick={async()=>{if(window.confirm('Discard this saved application and start again?')){await clearDraft();window.location.assign('/business/verify');}}}>Start a new application</button></form>}
+                {account && account.toLowerCase() !== representative.email.trim().toLowerCase() && <p role="alert">The signed-in email must match the representative email. Go back to correct it or switch accounts.</p>}
+                {account && <button className={s.secondary} disabled={busy} onClick={async()=>{await saveDraft({chosen,details,representative,evidence,files,authorized});setDraftFound(true);await db.auth.signOut();setAccount(null);}}>Switch account</button>}
+                <div className={w.nav}><button className={s.secondary} disabled={busy} onClick={()=>setStep(3)}>Previous</button>{account && <button className={s.button} disabled={busy||account.toLowerCase()!==representative.email.trim().toLowerCase()} onClick={()=>void submit()}>Submit application</button>}</div></>}
             {step === 4 && <><p>Thank you. Your business verification application has been submitted.</p><Link className={s.button} href="/pros/my-businesses">Go to Business Owner Dashboard</Link></>}
             {message && <p role="alert">{message}</p>}
         </section>

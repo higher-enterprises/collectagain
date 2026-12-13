@@ -35,6 +35,7 @@ export default function Page(){
  const [selectedId,setSelectedId]=useState('');
  const [loading,setLoading]=useState(true);
  const [loadError,setLoadError]=useState('');
+ const [claims,setClaims]=useState<{id:string;status:string;created_at:string}[]>([]);
  const business=businesses.find(item=>item.id===selectedId)??businesses[0];
 
  useEffect(()=>{
@@ -42,9 +43,11 @@ export default function Page(){
    let revision=0;
    async function load(){
      const request=++revision;
-     const result=await db.rpc('ca_my_businesses');
+     const {data:{user}}=await db.auth.getUser();
+     const [result,claimResult]=await Promise.all([db.rpc('ca_my_businesses'),db.from('business_claims').select('id,status,created_at').eq('claimant_id',user?.id??'00000000-0000-0000-0000-000000000000').order('created_at',{ascending:false})]);
      if(!active||revision!==request)return;
      setBusinesses(result.data??[]);
+     setClaims(claimResult.data??[]);
      setLoadError(result.error?'Could not load your businesses. Refresh the page to try again.':'');
      setLoading(false);
    }
@@ -53,6 +56,7 @@ export default function Page(){
        if(event==='SIGNED_OUT'){
          ++revision;
          setBusinesses([]);
+         setClaims([]);
          setSelectedId('');
          setLoading(false);
          return;
@@ -68,6 +72,7 @@ export default function Page(){
      <div><Link className={styles.back} href="/pros">← Pros</Link><h1>My Businesses</h1></div>
      <Link className={styles.secondary} href="/business/verify"><Plus size={16}/> Find a business to claim</Link>
    </header>
+   {!loading && claims.length>0 && <section className={styles.card}><h2>Business applications</h2>{claims.map(claim=><p key={claim.id}>{new Date(claim.created_at).toLocaleDateString()} · {claim.status==='pending'?'Awaiting verification':claim.status==='approved'?'Approved':'Not approved'}</p>)}</section>}
    {loading?<p role="status">Loading your businesses…</p>:loadError?<p role="alert">{loadError}</p>:business?
      <BusinessWorkspace key={business.id} business={business} businesses={businesses} onSelect={setSelectedId}
        onSave={updated=>setBusinesses(items=>items.map(item=>item.id===updated.id?updated:item))}/>: 
