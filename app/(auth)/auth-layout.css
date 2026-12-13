@@ -46,3 +46,11 @@
 .auth-panel .ca-collector-login > .ca-forgot {font-size:11px;margin-top:-8px;line-height:1.4;}
 .ca-collector-login .ca-login-link {display:inline-flex;align-items:center;gap:8px;}
 @media(max-width:800px){.auth-art.ca-login-art .ca-five-collage {position:relative;left:auto;top:auto;width:85%;height:auto;aspect-ratio:1.6;margin:12px auto;}.ca-login-header .auth-public-nav {font-size:12px;}}
+
+/* Five-photo editorial collage. */
+.auth-art.ca-login-art .ca-login-header .logo {align-self:center;margin:0;}
+.auth-art.ca-login-art .ca-login-header .auth-public-nav {align-self:center;position:static;transform:none;margin:0;padding:0;line-height:1.2;}
+.auth-art.ca-login-art .ca-photo-stack {position:absolute;left:12%;top:18%;width:76%;height:59%;isolation:isolate;overflow:visible;pointer-events:none;}
+.auth-art.ca-login-art .ca-photo-stack .ca-stack-slot {position:absolute;}
+.auth-art.ca-login-art .ca-photo-stack .ca-stack-slot img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:3px solid white;border-radius:14px;box-shadow:none;}
+@media(max-width:800px){.auth-art.ca-login-art .ca-photo-stack {position:relative;left:auto;top:auto;width:86%;height:auto;aspect-ratio:1.65;margin:12px auto;}.auth-art.ca-login-art .ca-photo-stack .ca-stack-slot img{border-width:2px;border-radius:8px;}}
