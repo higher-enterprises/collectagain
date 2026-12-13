@@ -1,6 +1,12 @@
+
+.env.news-import
 node_modules
 
-.env*
-node_modules/
+# Generated files and local secrets
 .next/
+node_modules/
 .vercel/
+out/
+.env*
+*.tsbuildinfo
+.DS_Store

@@ -1,5 +1,6 @@
-import CollectorProfile from '@/components/collector-profile';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-    return <CollectorProfile own />;
+export default async function Page({ params }: { params: Promise<{section: string}> }) {
+    const { section } = await params;
+    redirect(section === 'want-list' ? '/tradespace/want-lists' : '/my-profile');
 }

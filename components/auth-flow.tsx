@@ -40,7 +40,10 @@ export default function AuthFlow({ mode }: {
             if (error)
                 throw error;
             const { data: profile } = await db.from('profiles').select('onboarded').eq('id', data.user.id).maybeSingle();
-            router.replace(profile?.onboarded ? '/' : '/onboarding');
+            const next = new URLSearchParams(window.location.search).get('next');
+            const safeNext = next && /^\/(?!\/)[a-zA-Z0-9/_-]+$/.test(next) ? next : null;
+            const { data: membership } = await db.rpc('ca_membership_level');
+            router.replace(safeNext || (membership === 'member' || membership === 'admin' ? (profile?.onboarded ? '/' : '/onboarding') : '/my-account'));
         }
         else if (mode === 'forgot-password') {
             const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: origin + '/reset-password' });
@@ -64,7 +67,8 @@ export default function AuthFlow({ mode }: {
             const { error } = await db.from('profiles').update({ username: username.toLowerCase(), interests, onboarded: false }).eq('id', user.id);
             if (error)
                 throw error;
-            if (collection.trim()) {
+            const { data: level } = await db.rpc('ca_membership_level');
+            if (collection.trim() && (level === 'member' || level === 'admin')) {
                 const { error } = await db.from('collections').insert({ owner_id: user.id, name: collection.trim() });
                 if (error)
                     throw error;
@@ -72,7 +76,7 @@ export default function AuthFlow({ mode }: {
             const done = await db.from('profiles').update({ onboarded: true }).eq('id', user.id);
             if (done.error)
                 throw done.error;
-            router.push('/my-collection');
+            router.push('/my-account');
         }
     }
     catch (e) {
@@ -115,7 +119,7 @@ export default function AuthFlow({ mode }: {
         </form>}
         {mode === 'login' && <>
             <Link href="/forgot-password">Forgot password?</Link>
-            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link>
+            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link><Link href="/marketplace">Explore as a guest →</Link><Link href="/business/login">Claim your business</Link>
         </>}
         {mode === 'register' && <Link href="/login">Already have an account? Sign in</Link>}
         {mode === 'forgot-password' && <Link href="/login">Back to sign in</Link>}

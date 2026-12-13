@@ -1,0 +1,52 @@
+'use client';
+import Link from 'next/link';
+import { UsersRound, ArrowLeftRight, Store, Gavel, MapPin, Newspaper } from 'lucide-react';
+import styles from './home-discovery.module.css';
+import HomeCatalog from '@/components/home-catalog';
+import { useFilters } from '@/components/section-shell';
+export default function Browse() {
+    const { query, category, decade } = useFilters();
+    return <>
+        {!query && category === 'All' && decade === null && <>
+            <section className={`hero ${styles.heroArt}`}>
+                <div className="hero-copy">
+                    <span className="eyebrow">COLLECTOR STORIES</span>
+                    <h1>The things<br />you love.<br />The people<br />who get it.</h1>
+                    <p>Rediscover. Collect. Connect.</p>
+                    <div className="actions">
+                        <Link className="primary" href="/marketplace">Shop collectibles →</Link>
+                        <Link className="outline" href="/my-collection">Showcase your collection</Link>
+                    </div>
+                </div>
+            </section>
+            <div className={`features ${styles.destinations}`}>
+                {[
+                    {title:'Community',description:'Meet fellow collectors',href:'/community',Icon:UsersRound},
+                    {title:'Tradespace',description:'Find cards to trade',href:'/tradespace',Icon:ArrowLeftRight},
+                    {title:'Marketplace',description:'Find your next collectible',href:'/marketplace',Icon:Store},
+                    {title:'Auctions',description:'Discover collectibles at auction',href:'/auctions',Icon:Gavel},
+                    {title:'Pros',description:'Find dealers and shops',href:'/pros',Icon:MapPin},
+                    {title:'Newsroom',description:'Explore the latest collecting news',href:'/newsroom',Icon:Newspaper},
+                ].map(({title,description,href,Icon}) => <Link className={`feature ${styles.destination}`} key={href} href={href}>
+                    <img className={styles.destinationArt} src={`/images/home/${href.slice(1)}.svg`} alt="" loading="lazy"/><Icon size={26} strokeWidth={1.7} aria-hidden="true" />
+                    <div><strong>{title}</strong><p>{description}</p></div>
+                </Link>)}
+            </div>
+        </>}
+        <HomeCatalog />
+        <section className="editorial">
+            <article className="story">
+                <img src="/images/home/collector.svg" alt="Collector"/>
+                <div>
+                    <span className="eyebrow">COLLECTOR STORIES</span>
+                    <h2>Every collection has a story.</h2>
+                    <Link href="/community">Meet the community →</Link>
+                </div>
+            </article>
+            <article className="join">
+                <h2>Make a home for yours.</h2>
+                <Link className="primary" href="/my-collection">My collection</Link>
+            </article>
+        </section>
+    </>;
+}

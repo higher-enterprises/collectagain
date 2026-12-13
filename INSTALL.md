@@ -1,0 +1,2 @@
+# Install
+Run 044 on the APPLICATION database first; confirm nine IDs. Run 043 and then 045 on the ADMIN/news database. Stop on any SQL error. Then extract this archive in the existing project and restart Next.js. SQL 045 uses cross-project UUIDs, not foreign keys; links are marked unverified pending review. Original vector graphics are decorative, not licensed item photographs. No item image rights were verified; item images remain null. Release years not evidenced by headlines remain unknown. No live database or Next.js build test performed.

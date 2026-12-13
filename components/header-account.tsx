@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { UserRound, LogOut } from 'lucide-react';
+import { UserRound, LogOut, Layers, Settings, ArrowLeftRight, ShoppingBag, Tag, Gavel, Store, Wallet, Bookmark, ShieldCheck } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { resolveCollectorMedia } from '@/lib/collector-media';
 import { getSupabase } from '@/lib/supabase';
@@ -42,6 +42,15 @@ export default function HeaderAccount() {
         }
     }, []);
     const id = user?.id;
+    const [isAdmin, setIsAdmin] = useState(false);
+    useEffect(() => {
+        let active = true;
+        setIsAdmin(false);
+        if (id) void getSupabase().rpc('ca_membership_level').then(({ data }) => {
+            if (active) setIsAdmin(data === 'admin');
+        });
+        return () => { active = false; };
+    }, [id, open]);
     useEffect(() => {
         let active = true;
         let resolved = '';
@@ -117,9 +126,19 @@ export default function HeaderAccount() {
                 </small>
                 <small className={styles.status}>● Signed in</small>
             </div>
-            {profile?.username && <Link href={'/collectors/' + profile.username} onClick={() => setOpen(false)}>My Profile</Link>}
-            <Link href="/my-collection" onClick={() => setOpen(false)}>My Collection</Link>
-            <Link href="/my-collection/settings" onClick={() => setOpen(false)}>Account Settings</Link>
+            <Link href="/my-profile"><UserRound size={17}/>My Profile</Link>
+            <Link href="/my-collection"><Layers size={17}/>My Collection</Link>
+            <Link href="/my-account"><Settings size={17}/>My Account</Link>
+            <div className={styles.group}>Buying &amp; selling</div>
+            <Link href="/my-trades"><ArrowLeftRight size={17}/>My Trades</Link>
+            <Link href="/my-orders"><ShoppingBag size={17}/>My Orders</Link>
+            <Link href="/my-listings"><Tag size={17}/>My Listings</Link>
+            <Link href="/my-auctions"><Gavel size={17}/>My Auctions</Link>
+            <Link href="/my-businesses"><Store size={17}/>My Businesses</Link>
+            <Link href="/wallet"><Wallet size={17}/>My Wallet</Link>
+            <Link href="/tradespace/saved"><Bookmark size={17}/>Saved Items</Link>
+            {isAdmin && <><div className={styles.group}>Administration</div><Link href="/admin/business-verification"><ShieldCheck size={17}/>Administration</Link></>}
+            <div className={styles.group}>Session</div>
             <button type="button" disabled={busy} onClick={() => void logout()}>
                 <LogOut size={17}/>
                 {busy ? 'Signing out…' : 'Sign Out'}

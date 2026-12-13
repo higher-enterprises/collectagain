@@ -12,6 +12,7 @@
     "@stream-io/node-sdk": "^0.9.8",
     "@supabase/supabase-js": "^2.49.0",
     "lucide-react": "^0.468.0",
+    "mapbox-gl": "^3.36.1",
     "next": "^15.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

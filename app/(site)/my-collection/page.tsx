@@ -1,5 +1,2 @@
-import CollectorProfile from '@/components/collector-profile';
-
-export default function Page() {
-    return <CollectorProfile own />;
-}
+import CollectorAccount from '@/components/collector-account';
+export default function Page(){return <CollectorAccount/>;}

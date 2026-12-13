@@ -1,0 +1,25 @@
+import SectionShell from '@/components/section-shell';
+import HomeHero from '@/components/home/home-hero';
+import HomeAuctionsEndingSoon from '@/components/home/home-auctions-ending-soon';
+import HomeDestinations from '@/components/home/home-destinations';
+// import HomeCatalog from '@/components/home/home-catalog';
+import HomeLatestNews from '@/components/home/home-latest-news';
+import { categories } from '@/lib/catalog';
+import { Suspense } from 'react';
+export default function Home() {
+    return (<SectionShell title="Collectible categories" options={categories} placeholder="Search collectibles, collections and collectors..." eras>
+      <HomeHero />
+      <HomeDestinations />
+
+      <Suspense fallback={null}>
+        <HomeAuctionsEndingSoon />
+      </Suspense>
+
+      {/* Featured catalog temporarily disabled for launch. */}
+      {/* <HomeCatalog /> */}
+
+      <Suspense fallback={null}>
+        <HomeLatestNews />
+      </Suspense>
+    </SectionShell>);
+}

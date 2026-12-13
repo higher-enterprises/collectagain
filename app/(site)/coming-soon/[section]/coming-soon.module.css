@@ -1,0 +1,186 @@
+.root {
+    box-sizing:border-box;
+    width:100%;
+    max-width:var(--frame-width,1920px);
+    margin:0 auto;
+    padding:32px 18px 64px;
+    color:#17231f
+}
+
+.hero {
+    display:grid;
+    grid-template-columns:1.05fr 1fr;
+    min-height:470px;
+    background:#f3ebe1;
+    border-radius:16px;
+    overflow:hidden
+}
+
+.copy {
+    padding:clamp(28px,5vw,76px);
+    align-self:center
+}
+
+.eyebrow {
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.13em;
+    color:#a74616;
+    font-weight:750
+}
+
+.copy h1 {
+    font-size:clamp(38px,5vw,76px);
+    line-height:.99;
+    letter-spacing:-.055em;
+    margin:22px 0;
+    font-weight:800;
+    max-width:650px
+}
+
+.copy p {
+    font-size:17px;
+    line-height:1.6;
+    max-width:470px;
+    margin:0 0 18px
+}
+
+.copy .note {
+    font-size:14px;
+    color:#64594e
+}
+
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:28px
+}
+
+.primary {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border-radius:999px;
+    padding:12px 18px;
+    font-size:13px;
+    font-weight:700;
+    text-decoration:none
+}
+
+.primary {
+    background:#bd4c0b;
+    color:white
+}
+
+.art {
+    position:relative;
+    min-height:340px;
+    display:grid;
+    place-items:center;
+    isolation:isolate;
+    overflow:hidden;
+    background:radial-gradient(ellipse at center,#e3c8aa 0%,#f3ebe1 72%)
+}
+
+.orbit {
+    position:absolute;
+    width:78%;
+    aspect-ratio:1;
+    border:1px solid #c7a889;
+    border-radius:50%;
+    box-shadow:0 0 0 28px #c7a88922,0 0 0 60px #c7a88915;
+    z-index:-1
+}
+
+.tile {
+    width:48%;
+    aspect-ratio:1;
+    display:grid;
+    place-items:center;
+    background:#fffaf2;
+    border:1px solid #e2d2bd;
+    border-radius:24%;
+    transform:rotate(-9deg);
+    box-shadow:0 22px 55px #67452326;
+    color:#9d481c
+}
+
+.tile svg {
+    width:56%;
+    height:56%
+}
+
+.smallTile {
+    position:absolute;
+    right:15%;
+    top:19%;
+    width:15%;
+    aspect-ratio:1;
+    display:grid;
+    place-items:center;
+    background:#bd4c0b;
+    color:white;
+    border-radius:22%;
+    transform:rotate(12deg);
+    box-shadow:0 10px 25px #67452333
+}
+
+.smallTile svg {
+    width:50%;
+    height:50%
+}
+
+.words {
+    position:absolute;
+    bottom:10%;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:center
+}
+
+.words span {
+    background:#fffaf2;
+    border:1px solid #e2d2bd;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600
+}
+
+.root a:focus-visible {
+    outline:2px solid #bd4c0b;
+    outline-offset:4px
+}@media(max-width:760px) {
+    .hero {
+    grid-template-columns:1fr
+}
+
+.art {
+    min-height:300px
+}
+
+.root {
+    padding:20px 18px 40px
+}
+
+.copy {
+    padding:32px 24px
+}
+}
+
+@media(max-width:500px) {
+    .root {
+    padding-inline:10px
+}
+}
+
+
+@media (min-width: 1100px) {
+    .copy .communityTitle {
+        font-size: clamp(32px, 3.4vw, 58px);
+        white-space: nowrap;
+        max-width: none;
+    }
+}

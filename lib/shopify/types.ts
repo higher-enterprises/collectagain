@@ -1,6 +1,9 @@
 export type MarketplaceProduct = {
     id: string;
     handle?: string;
+    href?: string;
+    seller?: string;
+    sellerHref?: string;
     name: string;
     category: string;
     year: number | null;

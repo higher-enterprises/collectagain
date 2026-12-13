@@ -1,0 +1,162 @@
+.section {
+  margin: 24px 0 32px;
+  min-width: 0;
+  padding: 24px;
+  background: #eae6df;
+  border-radius: 8px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.heading h2 {
+  font: 700 clamp(24px, 2.2vw, 36px)/1.15 Georgia, serif;
+  margin: 0;
+  letter-spacing: -.025em;
+}
+
+.heading h2::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  background: #b9510b;
+  margin-top: 12px;
+}
+
+.heading h2 svg,
+.rule {
+  display: none;
+}
+
+.heading a {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grid > div {
+  min-width: 0;
+  display: flex;
+}
+
+.grid .compactCard {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 6px 10px;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+  border: 0;
+  box-shadow: none;
+  background: #faf9f6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.grid .compactCard > div:first-child {
+  aspect-ratio: 1.2;
+  border-radius: 6px;
+  background: #f2eeea;
+  overflow: hidden;
+}
+
+.grid .compactCard > div:first-child img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(100%);
+  transition: filter 300ms ease-in-out;
+}
+
+.grid .compactCard:hover > div:first-child img,
+.grid .compactCard:focus-visible > div:first-child img {
+  filter: grayscale(0%);
+}
+
+.grid .compactCard h3 {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 4px 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 6px;
+  font-size: 12px;
+}
+
+.meta span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #b9510b;
+  font-size: 11px;
+}
+
+.compactCard:focus-visible {
+  outline: 2px solid #b9510b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .heading {
+    flex-wrap: wrap;
+  }
+}
+
+.auctionPhoto {
+  position: relative;
+}
+
+.ebayBadge {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .section {
+    padding: 16px;
+  }
+}

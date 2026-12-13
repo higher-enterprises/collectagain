@@ -1,0 +1,101 @@
+.compactHero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    min-height: 235px;
+    margin-bottom: 0;
+    background: #f3ebe1;
+    border-radius: 16px;
+    overflow: hidden;
+    color: #17231f;
+}
+
+.compactCopy {
+    align-self: center;
+    min-width: 0;
+    padding: 24px clamp(24px, 4vw, 64px);
+}
+
+.compactEyebrow {
+    font-size: 12px;
+    letter-spacing: .13em;
+    color: #a74616;
+    font-weight: 750;
+}
+
+.compactHero .compactCopy h1 {
+    font-family: inherit;
+    font-size: clamp(26px, 2.7vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -.055em;
+    margin: 12px 0;
+    font-weight: 800;
+}
+
+.compactHero .compactCopy p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+
+.compactArt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #e3c8aa 0%, #f3ebe1 72%);
+}
+
+.compactOrbit {
+    position: absolute;
+    width: 85%;
+    aspect-ratio: 1;
+    border: 1px solid #c7a889;
+    border-radius: 50%;
+    box-shadow: 0 0 0 18px #c7a88922, 0 0 0 36px #c7a88915;
+    z-index: -1;
+}
+
+.compactTile,
+.compactSmallTile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 24%;
+}
+
+.compactTile {
+    width: 150px;
+    background: #fffaf2;
+    border: 1px solid #e2d2bd;
+    color: #9d481c;
+    transform: rotate(-9deg);
+    box-shadow: 0 12px 30px #67452326;
+}
+
+.compactSmallTile {
+    position: absolute;
+    top: 19%;
+    left: calc(50% + 56px);
+    width: 52px;
+    background: #bd4c0b;
+    color: white;
+    transform: rotate(12deg);
+}
+
+.compactTile svg,
+.compactSmallTile svg {
+    width: 56%;
+    height: 56%;
+}
+
+@media (max-width: 760px) {
+    .compactHero {
+        grid-template-columns: 1fr;
+    }
+
+    .compactArt {
+        min-height: 190px;
+    }
+}

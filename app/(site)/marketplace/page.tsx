@@ -1,12 +1,13 @@
+import { parseEra } from '@/lib/eras';
 import MarketplaceHome from '@/components/marketplace-home';
 import { getMarketplaceProducts } from '@/lib/shopify/products';
-import type { MarketplaceProduct } from '@/lib/shopify/types';
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
-export default async function Marketplace() {
-    let inventory: MarketplaceProduct[] = [];
-    let failed = false;
-    try { inventory = await getMarketplaceProducts(); }
-    catch (error) { console.error('[Marketplace]', error); failed = true; }
-    return <MarketplaceHome inventory={inventory} failed={failed} />;
+export default async function Marketplace({searchParams}: {searchParams: Promise<{era?: string}>}) {
+    const era = parseEra((await searchParams).era);
+    try {
+        const inventory = await getMarketplaceProducts(AbortSignal.timeout(6000));
+        return <MarketplaceHome key={era ?? 'all'} initialEra={era} inventory={inventory} failed={false}/>;
+    } catch {
+        return <MarketplaceHome key={era ?? 'all'} initialEra={era} inventory={[]} failed/>;
+    }
 }

@@ -1,0 +1,5 @@
+function open(): Promise<IDBDatabase> { return new Promise((resolve,reject)=>{const r=indexedDB.open('ca-business-application',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}); }
+async function operation(mode: IDBTransactionMode, action:(s:IDBObjectStore)=>IDBRequest):Promise<any>{const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction('draft',mode);const r=action(tx.objectStore('draft'));tx.oncomplete=()=>{db.close();resolve(r.result)};tx.onerror=()=>{db.close();reject(tx.error)};tx.onabort=()=>{db.close();reject(tx.error)};});}
+export const saveDraft=(value:unknown)=>operation('readwrite',s=>s.put({value,saved:Date.now()},'current'));
+export async function loadDraft(){const d=await operation('readonly',s=>s.get('current'));if(d&&Date.now()-d.saved<86400000)return d.value;if(d)await clearDraft();return null;}
+export const clearDraft=()=>operation('readwrite',s=>s.delete('current'));

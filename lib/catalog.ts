@@ -1,4 +1,6 @@
-export const categories = ['Toys & Figures', 'Sports Cards', 'Trading Cards', 'Comics', 'Coins & Currency', 'Stamps', 'Sports Memorabilia', 'Antiques & Vintage', 'Video Games', 'Vinyl & Music', 'Movies & TV', 'Books & Magazines', 'Art', 'Sneakers', 'Other Collectibles'];
+const marketplaceCategories = ['Toys & Figures', 'Sports Cards', 'Trading Cards', 'Comics', 'Coins & Currency', 'Stamps', 'Sports Memorabilia', 'Antiques & Vintage', 'Video Games', 'Vinyl & Music', 'Movies & TV', 'Books & Magazines', 'Art', 'Sneakers', 'Other Collectibles'] as const;
+export type MarketplaceCategory = (typeof marketplaceCategories)[number];
+export const categories: string[] = [...marketplaceCategories];
 export const products = [
     { id: 'batman', name: 'Vintage Batman action figure', subcategory: 'Action Figures', category: 'Toys & Figures', year: 1966, price: 149 },
     { id: 'card', name: '1986 Fleer Michael Jordan #57', subcategory: 'Basketball', category: 'Sports Cards', year: 1986, price: 2495 },

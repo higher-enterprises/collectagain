@@ -25,3 +25,7 @@
 /* Fill the viewport without reserving space for the removed footer. */
 .auth-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .auth-page > .auth-split { flex: 1; min-height: 100vh; min-height: 100dvh; }
+
+.auth-public-nav { position: relative; z-index: 5; display: flex; flex-wrap: wrap; gap: 20px; margin: 16px 0; font-size: 14px; }
+.auth-public-nav a { color: inherit; text-decoration: none; }
+.auth-public-nav a:hover { text-decoration: underline; }

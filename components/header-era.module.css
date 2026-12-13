@@ -1,0 +1,6 @@
+/* Era-only logo decoration. Preserve the existing grid and wordmark styling. */
+.decoratedLogo { position:relative; padding-left:94px; }
+.collage { position:absolute; left:0; top:50%; transform:translateY(-50%); height:76px !important; width:86px !important; max-width:none !important; max-height:none !important; display:block; object-fit:contain; object-position:left center; pointer-events:none; }
+.background { position:absolute; top:0; height:100%; object-fit:fill; pointer-events:none; display:block; max-width:none; max-height:none; z-index:1; }
+@media (max-width:1000px) { .background { display:none; } }
+@media (max-width:700px) { .collage { display:none; } .decoratedLogo { padding-left:0; } }

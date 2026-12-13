@@ -1,5 +1,3 @@
-import CollectorAccount from '@/components/collector-account';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-    return <CollectorAccount />;
-}
+export default function Page() { redirect('/my-collection'); }

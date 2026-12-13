@@ -1,4 +1,4 @@
-import { shopifyFetch } from '../shopify';
+import { shopifyFetch,type ShopifyConnection } from '../shopify';
 import { categories } from '../catalog';
 import type { MarketplaceProduct } from './types';
 
@@ -12,11 +12,11 @@ const query = `query Detail($handle:String!, $identifiers:[HasMetafieldsIdentifi
  metafields(identifiers:$identifiers) { key value }
  }
 }`;
-export async function getDetail(handle:string):Promise<Detail|null> {
+export async function getDetail(handle:string,connection?:ShopifyConnection):Promise<Detail|null> {
     // Split identifiers to keep each Storefront request within its metafield limit.
     const groups = [keys.slice(0,20),keys.slice(20)];
     type Raw = Omit<Detail,'metadata'|'category'> & {metafields:({key:string;value:string}|null)[]};
-    const results = await Promise.all(groups.map(group => shopifyFetch<{product:Raw|null}>(query,{handle,identifiers:group.map(key=>({namespace:'collectible',key}))})));
+    const results = await Promise.all(groups.map(group => shopifyFetch<{product:Raw|null}>(query,{handle,identifiers:group.map(key=>({namespace:'collectible',key}))},connection)));
     const product = results[0].product;
     if (!product) return null;
     const metadata = Object.fromEntries(results.flatMap(r=>r.product?.metafields.flatMap(m=>m?[[m.key,m.value]]:[]) ?? []));

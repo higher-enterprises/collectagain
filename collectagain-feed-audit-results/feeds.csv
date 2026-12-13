@@ -1,0 +1,61 @@
+category,publisher_site,verified_feed_url,raw_entries,error
+antiques-vintage,antique-collecting.co.uk,https://antique-collecting.co.uk/feed/,10,
+antiques-vintage,antiquesandthearts.com,https://antiquesandthearts.com/feed/,10,
+antiques-vintage,antiquetrader.com,,0,"not well-formed (invalid token): line 1, column 0; HTTP Error 308: Permanent Redirect; HTTP Error 404: Not Found; not well-formed (invalid token): line 1, column 0; HTTP Error 404: Not Found; HTTP Error 404: Not found"
+antiques-vintage,worthpoint.com,https://www.worthpoint.com:443/feed,10,
+art,artnet.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+art,artnews.com,https://www.artnews.com/feed/,10,
+art,hyperallergic.com,https://hyperallergic.com/latest/rss/,15,
+art,theartnewspaper.com,,0,HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect
+books-magazines,abebooks.com,,0,HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found
+books-magazines,finebooksmagazine.com,https://www.finebooksmagazine.com/rss.xml,10,
+books-magazines,rarebookhub.com,,0,HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found
+coins-currency,coinnews.net,https://www.coinnews.net/feed/,10,
+coins-currency,coinsblog.ws,https://coinsblog.ws/feed,10,
+coins-currency,coinweek.com,https://coinweek.com/feed/,10,
+coins-currency,coinworld.com,,0,HTTP Error 404: Not Found!; HTTP Error 404: Not Found!; HTTP Error 404: Not Found!; HTTP Error 404: Not Found!; HTTP Error 404: Not Found!
+coins-currency,numismaticnews.net,https://www.numismaticnews.net/feed,10,
+comics,bleedingcool.com,https://bleedingcool.com/feed/,15,
+comics,cbr.com,https://www.cbr.com/feed/,10,
+comics,comicbook.com,https://comicbook.com/feed/,50,
+comics,comicsbeat.com,https://www.comicsbeat.com/feed/,12,
+movies-tv,blu-ray.com,,0,HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 403: Forbidden; HTTP Error 404: Not Found; HTTP Error 404: Not Found
+movies-tv,propstore.com,,0,"syntax error: line 1, column 0; HTTP Error 404: Not Found; syntax error: line 1, column 0; HTTP Error 404: Not Found; HTTP Error 404: Not Found"
+movies-tv,thedigitalbits.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+other-collectibles,bonhams.com,,0,HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 404: Not Found
+other-collectibles,christies.com,,0,<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self signed certificate in certificate chain (_ssl.c:1129)>; <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self signed certificate in certificate chain (_ssl.c:1129)>; <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self signed certificate in certificate chain (_ssl.c:1129)>; <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self signed certi
+other-collectibles,ha.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 404: Not Found; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+other-collectibles,justcollecting.com,,0,<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>; <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>; <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>; <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>; <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>; <urlopen e
+other-collectibles,sothebys.com,https://www.sothebys.com/en/index.rss,0,
+sneakers,kicksonfire.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+sneakers,nicekicks.com,https://www.nicekicks.com/feed/,10,
+sneakers,sneakernews.com,https://sneakernews.com/feed/,7,
+sneakers,solecollector.com,,0,"<urlopen error [Errno 8] nodename nor servname provided, or not known>; <urlopen error [Errno 8] nodename nor servname provided, or not known>; <urlopen error [Errno 8] nodename nor servname provided, or not known>; <urlopen error [Errno 8] nodename nor servname provided, or not known>; <urlopen error [Errno 8] nodename nor servname provided, or not known>; <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+sports-cards,beckett.com/news,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+sports-cards,cardboardconnection.com,https://www.cardboardconnection.com/feed,20,
+sports-cards,cardlines.com,,0,<urlopen error [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1129)>; <urlopen error [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1129)>; <urlopen error [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1129)>; <urlopen error [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1129)>; <urlopen error [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1129)>; <urlopen error [SSL:
+sports-cards,sportscollectorsdaily.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+sports-cards,waxpackgods.com,https://waxpackgods.com/feed/,10,
+sports-memorabilia,auctionreport.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+sports-memorabilia,cllct.com,,0,HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found
+sports-memorabilia,sportscollectorsdigest.com,,0,"not well-formed (invalid token): line 1, column 0; HTTP Error 308: Permanent Redirect; HTTP Error 404: Not Found; not well-formed (invalid token): line 1, column 0; not well-formed (invalid token): line 21, column 9135; HTTP Error 404: Not found"
+stamps,linns.com,,0,"not well-formed (invalid token): line 27, column 56; not well-formed (invalid token): line 27, column 56; not well-formed (invalid token): line 27, column 56; not well-formed (invalid token): line 27, column 56; not well-formed (invalid token): line 27, column 56"
+stamps,stampcollectingblog.com,https://www.stampcollectingblog.com/feed,10,
+stamps,stampcollector.co.uk,,0,"not well-formed (invalid token): line 19, column 11; not well-formed (invalid token): line 19, column 11; not well-formed (invalid token): line 19, column 11; not well-formed (invalid token): line 19, column 11; not well-formed (invalid token): line 19, column 11"
+stamps,stamps.org,,0,<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1129)>; <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1129)>; <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1129)>; <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certific
+toys-figures,dinotoyblog.com,https://dinotoyblog.com/feed/,10,
+toys-figures,figurefanzero.com,https://figurefanzero.com/feed/,10,
+toys-figures,news.hisstank.com,https://news.hisstank.com/feed,10,
+toys-figures,news.tfw2005.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+toys-figures,news.toyark.com,https://www.toyark.com/feed,10,
+trading-cards,icv2.com,https://icv2.com/rss,30,
+trading-cards,magic.wizards.com,,0,HTTP Error 404: Not Found; Not RSS/Atom; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found
+trading-cards,pokebeach.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+trading-cards,pokeguardian.com,,0,HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found; HTTP Error 404: Not Found
+video-games,nintendolife.com,https://www.nintendolife.com/feeds/latest,25,
+video-games,retrogamer.net,https://www.gamesradar.com/feeds.xml,50,
+video-games,timeextension.com,https://www.timeextension.com/feeds/latest,25,
+vinyl-music,discogs.com,,0,HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden; HTTP Error 403: Forbidden
+vinyl-music,goldminemag.com,https://www.goldminemag.com/feed/,9,
+vinyl-music,recordcollectormag.com,https://recordcollectormag.com/feed,10,
+vinyl-music,thevinylfactory.com,,0,HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect; HTTP Error 308: Permanent Redirect

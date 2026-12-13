@@ -1,0 +1,1019 @@
+[
+  {
+    "namespace": "collectible",
+    "key": "category",
+    "label": "Category",
+    "proposed_type": "single_line_text_field",
+    "scope": "structural",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "subcategory",
+    "label": "Subcategory",
+    "proposed_type": "single_line_text_field",
+    "scope": "structural",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "item_type",
+    "label": "Item Type",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "year",
+    "label": "Year",
+    "proposed_type": "number_integer",
+    "scope": "structural",
+    "categories": "*",
+    "implementation_note": "Preserve existing definition and inspect type"
+  },
+  {
+    "namespace": "collectible",
+    "key": "decade",
+    "label": "Decade",
+    "proposed_type": "single_line_text_field",
+    "scope": "structural",
+    "categories": "*",
+    "implementation_note": "Derived from year"
+  },
+  {
+    "namespace": "collectible",
+    "key": "era",
+    "label": "Era",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "release_date",
+    "label": "Release Date",
+    "proposed_type": "date",
+    "scope": "structural",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "brand",
+    "label": "Brand",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "manufacturer",
+    "label": "Manufacturer",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "franchise",
+    "label": "Franchise",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "series",
+    "label": "Series",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "set",
+    "label": "Set",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Preserve existing definition and inspect type"
+  },
+  {
+    "namespace": "collectible",
+    "key": "edition",
+    "label": "Edition",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "country_of_origin",
+    "label": "Country Of Origin",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "condition",
+    "label": "Condition",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "grading_company",
+    "label": "Grading Company",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "*",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "grade",
+    "label": "Grade",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "certification_number",
+    "label": "Certification Number",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "is_autographed",
+    "label": "Is Autographed",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "is_original",
+    "label": "Is Original",
+    "proposed_type": "boolean",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "is_limited_edition",
+    "label": "Is Limited Edition",
+    "proposed_type": "boolean",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "print_run",
+    "label": "Print Run",
+    "proposed_type": "number_integer",
+    "scope": "catalog",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "serial_number",
+    "label": "Serial Number",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "*",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "badge",
+    "label": "Badge",
+    "proposed_type": "single_line_text_field",
+    "scope": "listing",
+    "categories": "*",
+    "implementation_note": "Preserve existing definition and inspect type"
+  },
+  {
+    "namespace": "collectible",
+    "key": "catalog_id",
+    "label": "Catalog Id",
+    "proposed_type": "single_line_text_field",
+    "scope": "structural",
+    "categories": "*",
+    "implementation_note": "Internal UUID; server-managed"
+  },
+  {
+    "namespace": "collectible",
+    "key": "instance_id",
+    "label": "Instance Id",
+    "proposed_type": "single_line_text_field",
+    "scope": "listing",
+    "categories": "*",
+    "implementation_note": "Internal UUID; server-managed"
+  },
+  {
+    "namespace": "collectible",
+    "key": "dealer_id",
+    "label": "Dealer Id",
+    "proposed_type": "single_line_text_field",
+    "scope": "listing",
+    "categories": "*",
+    "implementation_note": "Internal UUID; server-managed"
+  },
+  {
+    "namespace": "collectible",
+    "key": "character",
+    "label": "Character",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "toys-figures;trading-cards;comics;movies-tv",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "toy_line",
+    "label": "Toy Line",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "toys-figures",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "scale",
+    "label": "Scale",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "toys-figures",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "material",
+    "label": "Material",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "toys-figures;antiques-vintage;other-collectibles",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "packaging",
+    "label": "Packaging",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "toys-figures",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "completeness",
+    "label": "Completeness",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "toys-figures;video-games",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "articulation",
+    "label": "Articulation",
+    "proposed_type": "boolean",
+    "scope": "catalog",
+    "categories": "toys-figures",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "sport",
+    "label": "Sport",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards;sports-memorabilia",
+    "implementation_note": "Preserve existing definition and inspect type"
+  },
+  {
+    "namespace": "collectible",
+    "key": "player",
+    "label": "Player",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards;sports-memorabilia",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "team",
+    "label": "Team",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards;sports-memorabilia",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "league",
+    "label": "League",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards;sports-memorabilia",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "subset",
+    "label": "Subset",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "card_number",
+    "label": "Card Number",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards;trading-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "parallel",
+    "label": "Parallel",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "rookie",
+    "label": "Rookie",
+    "proposed_type": "boolean",
+    "scope": "catalog",
+    "categories": "sports-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "relic",
+    "label": "Relic",
+    "proposed_type": "boolean",
+    "scope": "catalog",
+    "categories": "sports-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "card_count",
+    "label": "Card Count",
+    "proposed_type": "number_integer",
+    "scope": "instance",
+    "categories": "sports-cards;trading-cards",
+    "implementation_note": "Preserve existing definition and inspect type"
+  },
+  {
+    "namespace": "collectible",
+    "key": "game",
+    "label": "Game",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "trading-cards",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "rarity",
+    "label": "Rarity",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "trading-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "foil_type",
+    "label": "Foil Type",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "trading-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "language",
+    "label": "Language",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "trading-cards",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "publisher",
+    "label": "Publisher",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics;video-games;books-magazines",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "volume",
+    "label": "Volume",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics;books-magazines",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "issue_number",
+    "label": "Issue Number",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics;books-magazines",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "writer",
+    "label": "Writer",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "artist",
+    "label": "Artist",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics;vinyl-music;art",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "variant_cover",
+    "label": "Variant Cover",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "first_appearance",
+    "label": "First Appearance",
+    "proposed_type": "boolean",
+    "scope": "catalog",
+    "categories": "comics",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "key_issue",
+    "label": "Key Issue",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "comics",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "issuing_country",
+    "label": "Issuing Country",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency;stamps",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "denomination",
+    "label": "Denomination",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency;stamps",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "currency",
+    "label": "Currency",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "mint",
+    "label": "Mint",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "mint_mark",
+    "label": "Mint Mark",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "composition",
+    "label": "Composition",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "weight",
+    "label": "Weight",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "strike_type",
+    "label": "Strike Type",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "mintage",
+    "label": "Mintage",
+    "proposed_type": "number_integer",
+    "scope": "catalog",
+    "categories": "coins-currency",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "catalog_number",
+    "label": "Catalog Number",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "stamps;vinyl-music",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "perforation",
+    "label": "Perforation",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "stamps",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "watermark",
+    "label": "Watermark",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "stamps",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "cancellation",
+    "label": "Cancellation",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "stamps",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "gum_condition",
+    "label": "Gum Condition",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "stamps",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "event",
+    "label": "Event",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sports-memorabilia",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "game_used",
+    "label": "Game Used",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "sports-memorabilia",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "authentication_provider",
+    "label": "Authentication Provider",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "sports-memorabilia",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "maker",
+    "label": "Maker",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "antiques-vintage;other-collectibles",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "style",
+    "label": "Style",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "antiques-vintage;art",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "period",
+    "label": "Period",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "antiques-vintage",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "dimensions",
+    "label": "Dimensions",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "antiques-vintage;art",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "provenance",
+    "label": "Provenance",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "antiques-vintage;movies-tv;art;other-collectibles",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "platform",
+    "label": "Platform",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "video-games",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "developer",
+    "label": "Developer",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "video-games",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "genre",
+    "label": "Genre",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "video-games",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "region",
+    "label": "Region",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "video-games",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "format",
+    "label": "Format",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "video-games;vinyl-music",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "sealed",
+    "label": "Sealed",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "video-games",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "album",
+    "label": "Album",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "vinyl-music",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "record_label",
+    "label": "Record Label",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "vinyl-music",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "pressing",
+    "label": "Pressing",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "vinyl-music",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "speed",
+    "label": "Speed",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "vinyl-music",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "media_condition",
+    "label": "Media Condition",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "vinyl-music",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "sleeve_condition",
+    "label": "Sleeve Condition",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "vinyl-music",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "production_title",
+    "label": "Production Title",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "movies-tv",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "studio",
+    "label": "Studio",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "movies-tv",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "actor",
+    "label": "Actor",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "movies-tv",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "prop_type",
+    "label": "Prop Type",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "movies-tv",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "screen_used",
+    "label": "Screen Used",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "movies-tv",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "production_used",
+    "label": "Production Used",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "movies-tv",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "author",
+    "label": "Author",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "books-magazines",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "isbn",
+    "label": "Isbn",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "books-magazines",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "publication",
+    "label": "Publication",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "books-magazines",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "printing",
+    "label": "Printing",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "books-magazines",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "binding",
+    "label": "Binding",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "books-magazines",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "medium",
+    "label": "Medium",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "art",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "movement",
+    "label": "Movement",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "art",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "subject",
+    "label": "Subject",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "art;other-collectibles",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "edition_number",
+    "label": "Edition Number",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "art",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "model",
+    "label": "Model",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sneakers",
+    "implementation_note": "Canonical label; resolve to resource ID on import"
+  },
+  {
+    "namespace": "collectible",
+    "key": "silhouette",
+    "label": "Silhouette",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "colorway",
+    "label": "Colorway",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "style_code",
+    "label": "Style Code",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "size",
+    "label": "Size",
+    "proposed_type": "single_line_text_field",
+    "scope": "instance",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "size_system",
+    "label": "Size System",
+    "proposed_type": "single_line_text_field",
+    "scope": "catalog",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "original_box",
+    "label": "Original Box",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  },
+  {
+    "namespace": "collectible",
+    "key": "deadstock",
+    "label": "Deadstock",
+    "proposed_type": "boolean",
+    "scope": "instance",
+    "categories": "sneakers",
+    "implementation_note": "Optional"
+  }
+]

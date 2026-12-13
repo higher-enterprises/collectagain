@@ -1,49 +1,48 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Header from "@/components/header";
-import { getSupabase } from "@/lib/supabase";
+import { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Header from '@/components/header';
+import SiteFooter from '@/components/site-footer';
+import { getSupabase } from '@/lib/supabase';
+import { permits, routeAccess, type Membership } from '@/lib/access-policy';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const [allowed, setAllowed] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    let revision = 0;
-    const db = getSupabase();
-    async function verify() {
-      const current = ++revision;
-      try {
-        const { data, error } = await db.auth.getUser();
-        if (!active || current !== revision) return;
-        if (error || !data.user) {
-          setAllowed(false);
-          router.replace("/login");
-          return;
+    const path = usePathname();
+    const router = useRouter();
+    const [membership, setMembership] = useState<Membership | null>(null);
+    useEffect(() => {
+        let active = true;
+        let revision = 0;
+        const db = getSupabase();
+        async function verify() {
+            const current = ++revision;
+            let result: Membership = 'visitor';
+            try {
+                const { data: { user } } = await db.auth.getUser();
+                if (user) {
+                    result = 'registered';
+                    const { data } = await db.rpc('ca_membership_level');
+                    if (data === 'member' || data === 'admin') result = data;
+                }
+            } catch { /* fail closed */ }
+            if (active && current === revision) setMembership(result);
         }
-        setAllowed(true);
-      } catch {
-        if (active && current === revision) { setAllowed(false); setFailed(true); }
-      }
+        const { data: { subscription } } = db.auth.onAuthStateChange((_event, session) => {
+            if (!session) { ++revision; setMembership('visitor'); }
+            else setTimeout(() => { if (active) void verify(); }, 0);
+        });
+        void verify();
+        return () => { active = false; subscription.unsubscribe(); };
+    }, []);
+    const level = routeAccess(path);
+    useEffect(() => {
+        if (membership === 'visitor' && level !== 'public') router.replace('/login?next=' + encodeURIComponent(path));
+    }, [membership, level, path, router]);
+    if (level !== 'public' && membership === null) return <><Header membership="visitor"/><main className="site-frame" aria-busy="true" style={{minHeight:480}}/></>;
+    if (!permits(level, membership ?? 'visitor')) {
+        if (membership === 'visitor') return null;
+        return <><Header membership={membership ?? 'visitor'}/><main className="site-frame"><section className="landing"><h1>Membership access</h1><p>Your account is registered. Community access is available after approval.</p><Link href="/my-account">My account</Link> · <Link href="/marketplace">Explore the marketplace</Link></section><SiteFooter/></main></>;
     }
-    const { data: { subscription } } = db.auth.onAuthStateChange((event, session) => {
-      if (!active) return;
-      if (!session) {
-        ++revision;
-        setAllowed(false);
-        router.replace("/login");
-      } else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        // Avoid calling Supabase auth methods inside its auth callback.
-        setTimeout(() => { if (active) void verify(); }, 0);
-      }
-    });
-    void verify();
-    return () => { active = false; subscription.unsubscribe(); };
-  }, [router]);
-
-  if (!allowed) return <main aria-live="polite" style={{minHeight:"100vh",display:"grid",placeItems:"center"}}>{failed ? <a href="/login">Unable to verify session. Return to sign in.</a> : "Checking your session…"}</main>;
-  return <><Header/><div className="site-frame">{children}</div></>;
+    return <><Header membership={membership ?? 'visitor'}/><div className="site-frame">{children}<SiteFooter/></div></>;
 }

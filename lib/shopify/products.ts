@@ -21,18 +21,18 @@ type ProductPage = { products: { pageInfo: { hasNextPage: boolean; endCursor: st
     metafields: ({ key: string; value: string } | null)[];
 }[] } };
 
-export async function getMarketplaceProducts(): Promise<MarketplaceProduct[]> {
+export async function getMarketplaceProducts(signal?: AbortSignal): Promise<MarketplaceProduct[]> {
     const products: MarketplaceProduct[] = [];
     let after: string | null = null;
     do {
         const data: ProductPage = await shopifyFetch<ProductPage>(query, {
             after, identifiers: keys.map(key => ({ namespace: 'collectible', key })),
-        });
+        }, undefined, undefined, signal);
         for (const p of data.products.nodes) {
             const metadata = Object.fromEntries(p.metafields.flatMap(m => m ? [[m.key, m.value]] : []));
             const category = categories.find(c => c.toLowerCase() === metadata.category?.trim().toLowerCase()) ?? 'Uncategorized';
             const year = /^\d{1,4}$/.test(metadata.year ?? '') ? Number(metadata.year) : null;
-            const decade = year !== null ? Math.floor(year / 10) * 10 : /^\d{3,4}s?$/.test(metadata.decade ?? '') ? parseInt(metadata.decade, 10) : null;
+            const decade = year !== null ? Math.floor(year / 10) * 10 : /^\d{3,4}s?$/.test(metadata.decade ?? metadata.era ?? '') ? parseInt(metadata.decade ?? metadata.era, 10) : null;
             products.push({ id: p.id, handle: p.handle, name: p.title, category, year, decade,
                 price: Number(p.priceRange.minVariantPrice.amount), currency: p.priceRange.minVariantPrice.currencyCode,
                 image: p.featuredImage?.url ?? null, available: p.availableForSale,

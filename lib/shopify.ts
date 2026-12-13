@@ -1,16 +1,21 @@
 import 'server-only';
 
+export type ShopifyConnection={domain:string;token:string;privateToken?:boolean};
+
 export async function shopifyFetch<T>(
     query: string,
-    variables: Record<string, unknown> = {}
+    variables: Record<string, unknown> = {},
+    connection?: ShopifyConnection,
+    buyerIp?: string,
+    signal?: AbortSignal,
 ): Promise<T> {
 
-    const domain = process.env.SHOPIFY_STORE_DOMAIN
+    const domain = connection?.domain ?? process.env.SHOPIFY_STORE_DOMAIN
         ?.trim()
         .replace(/^https?:\/\//, '')
         .replace(/\/$/, '');
 
-    const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim();
+    const token = connection?.token ?? process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim();
 
     const version = process.env.SHOPIFY_API_VERSION || '2026-10';
 
@@ -25,9 +30,11 @@ export async function shopifyFetch<T>(
     const response = await fetch(endpoint, {
         method: 'POST',
         cache: 'no-store',
+        signal: signal ?? AbortSignal.timeout(12000),
         headers: {
             'Content-Type': 'application/json',
-            'X-Shopify-Storefront-Access-Token': token
+            [connection?.privateToken?'Shopify-Storefront-Private-Token':'X-Shopify-Storefront-Access-Token']: token,
+            ...(buyerIp?{'Shopify-Storefront-Buyer-IP':buyerIp}:{})
         },
         body: JSON.stringify({
             query,

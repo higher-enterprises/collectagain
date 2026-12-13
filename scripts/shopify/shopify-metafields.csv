@@ -1,0 +1,114 @@
+namespace,key,label,proposed_type,scope,categories,implementation_note
+collectible,category,Category,single_line_text_field,structural,*,Optional
+collectible,subcategory,Subcategory,single_line_text_field,structural,*,Optional
+collectible,item_type,Item Type,single_line_text_field,catalog,*,Optional
+collectible,year,Year,number_integer,structural,*,Preserve existing definition and inspect type
+collectible,decade,Decade,single_line_text_field,structural,*,Derived from year
+collectible,era,Era,single_line_text_field,catalog,*,Canonical label; resolve to resource ID on import
+collectible,release_date,Release Date,date,structural,*,Optional
+collectible,brand,Brand,single_line_text_field,catalog,*,Canonical label; resolve to resource ID on import
+collectible,manufacturer,Manufacturer,single_line_text_field,catalog,*,Canonical label; resolve to resource ID on import
+collectible,franchise,Franchise,single_line_text_field,catalog,*,Canonical label; resolve to resource ID on import
+collectible,series,Series,single_line_text_field,catalog,*,Canonical label; resolve to resource ID on import
+collectible,set,Set,single_line_text_field,catalog,*,Preserve existing definition and inspect type
+collectible,edition,Edition,single_line_text_field,catalog,*,Optional
+collectible,country_of_origin,Country Of Origin,single_line_text_field,catalog,*,Canonical label; resolve to resource ID on import
+collectible,condition,Condition,single_line_text_field,instance,*,Optional
+collectible,grading_company,Grading Company,single_line_text_field,instance,*,Canonical label; resolve to resource ID on import
+collectible,grade,Grade,single_line_text_field,instance,*,Optional
+collectible,certification_number,Certification Number,single_line_text_field,instance,*,Optional
+collectible,is_autographed,Is Autographed,boolean,instance,*,Optional
+collectible,is_original,Is Original,boolean,catalog,*,Optional
+collectible,is_limited_edition,Is Limited Edition,boolean,catalog,*,Optional
+collectible,print_run,Print Run,number_integer,catalog,*,Optional
+collectible,serial_number,Serial Number,single_line_text_field,instance,*,Optional
+collectible,badge,Badge,single_line_text_field,listing,*,Preserve existing definition and inspect type
+collectible,catalog_id,Catalog Id,single_line_text_field,structural,*,Internal UUID; server-managed
+collectible,instance_id,Instance Id,single_line_text_field,listing,*,Internal UUID; server-managed
+collectible,dealer_id,Dealer Id,single_line_text_field,listing,*,Internal UUID; server-managed
+collectible,character,Character,single_line_text_field,catalog,toys-figures;trading-cards;comics;movies-tv,Canonical label; resolve to resource ID on import
+collectible,toy_line,Toy Line,single_line_text_field,catalog,toys-figures,Canonical label; resolve to resource ID on import
+collectible,scale,Scale,single_line_text_field,catalog,toys-figures,Optional
+collectible,material,Material,single_line_text_field,catalog,toys-figures;antiques-vintage;other-collectibles,Optional
+collectible,packaging,Packaging,single_line_text_field,instance,toys-figures,Optional
+collectible,completeness,Completeness,single_line_text_field,instance,toys-figures;video-games,Optional
+collectible,articulation,Articulation,boolean,catalog,toys-figures,Optional
+collectible,sport,Sport,single_line_text_field,catalog,sports-cards;sports-memorabilia,Preserve existing definition and inspect type
+collectible,player,Player,single_line_text_field,catalog,sports-cards;sports-memorabilia,Canonical label; resolve to resource ID on import
+collectible,team,Team,single_line_text_field,catalog,sports-cards;sports-memorabilia,Canonical label; resolve to resource ID on import
+collectible,league,League,single_line_text_field,catalog,sports-cards;sports-memorabilia,Canonical label; resolve to resource ID on import
+collectible,subset,Subset,single_line_text_field,catalog,sports-cards,Canonical label; resolve to resource ID on import
+collectible,card_number,Card Number,single_line_text_field,catalog,sports-cards;trading-cards,Optional
+collectible,parallel,Parallel,single_line_text_field,catalog,sports-cards,Optional
+collectible,rookie,Rookie,boolean,catalog,sports-cards,Optional
+collectible,relic,Relic,boolean,catalog,sports-cards,Optional
+collectible,card_count,Card Count,number_integer,instance,sports-cards;trading-cards,Preserve existing definition and inspect type
+collectible,game,Game,single_line_text_field,catalog,trading-cards,Canonical label; resolve to resource ID on import
+collectible,rarity,Rarity,single_line_text_field,catalog,trading-cards,Optional
+collectible,foil_type,Foil Type,single_line_text_field,catalog,trading-cards,Optional
+collectible,language,Language,single_line_text_field,catalog,trading-cards,Optional
+collectible,publisher,Publisher,single_line_text_field,catalog,comics;video-games;books-magazines,Canonical label; resolve to resource ID on import
+collectible,volume,Volume,single_line_text_field,catalog,comics;books-magazines,Optional
+collectible,issue_number,Issue Number,single_line_text_field,catalog,comics;books-magazines,Optional
+collectible,writer,Writer,single_line_text_field,catalog,comics,Canonical label; resolve to resource ID on import
+collectible,artist,Artist,single_line_text_field,catalog,comics;vinyl-music;art,Canonical label; resolve to resource ID on import
+collectible,variant_cover,Variant Cover,single_line_text_field,catalog,comics,Optional
+collectible,first_appearance,First Appearance,boolean,catalog,comics,Optional
+collectible,key_issue,Key Issue,single_line_text_field,catalog,comics,Optional
+collectible,issuing_country,Issuing Country,single_line_text_field,catalog,coins-currency;stamps,Canonical label; resolve to resource ID on import
+collectible,denomination,Denomination,single_line_text_field,catalog,coins-currency;stamps,Optional
+collectible,currency,Currency,single_line_text_field,catalog,coins-currency,Optional
+collectible,mint,Mint,single_line_text_field,catalog,coins-currency,Canonical label; resolve to resource ID on import
+collectible,mint_mark,Mint Mark,single_line_text_field,catalog,coins-currency,Optional
+collectible,composition,Composition,single_line_text_field,catalog,coins-currency,Optional
+collectible,weight,Weight,single_line_text_field,catalog,coins-currency,Optional
+collectible,strike_type,Strike Type,single_line_text_field,catalog,coins-currency,Optional
+collectible,mintage,Mintage,number_integer,catalog,coins-currency,Optional
+collectible,catalog_number,Catalog Number,single_line_text_field,catalog,stamps;vinyl-music,Optional
+collectible,perforation,Perforation,single_line_text_field,catalog,stamps,Optional
+collectible,watermark,Watermark,single_line_text_field,catalog,stamps,Optional
+collectible,cancellation,Cancellation,single_line_text_field,instance,stamps,Optional
+collectible,gum_condition,Gum Condition,single_line_text_field,instance,stamps,Optional
+collectible,event,Event,single_line_text_field,catalog,sports-memorabilia,Canonical label; resolve to resource ID on import
+collectible,game_used,Game Used,boolean,instance,sports-memorabilia,Optional
+collectible,authentication_provider,Authentication Provider,single_line_text_field,instance,sports-memorabilia,Canonical label; resolve to resource ID on import
+collectible,maker,Maker,single_line_text_field,catalog,antiques-vintage;other-collectibles,Canonical label; resolve to resource ID on import
+collectible,style,Style,single_line_text_field,catalog,antiques-vintage;art,Optional
+collectible,period,Period,single_line_text_field,catalog,antiques-vintage,Optional
+collectible,dimensions,Dimensions,single_line_text_field,catalog,antiques-vintage;art,Optional
+collectible,provenance,Provenance,single_line_text_field,instance,antiques-vintage;movies-tv;art;other-collectibles,Optional
+collectible,platform,Platform,single_line_text_field,catalog,video-games,Canonical label; resolve to resource ID on import
+collectible,developer,Developer,single_line_text_field,catalog,video-games,Canonical label; resolve to resource ID on import
+collectible,genre,Genre,single_line_text_field,catalog,video-games,Optional
+collectible,region,Region,single_line_text_field,catalog,video-games,Optional
+collectible,format,Format,single_line_text_field,catalog,video-games;vinyl-music,Optional
+collectible,sealed,Sealed,boolean,instance,video-games,Optional
+collectible,album,Album,single_line_text_field,catalog,vinyl-music,Canonical label; resolve to resource ID on import
+collectible,record_label,Record Label,single_line_text_field,catalog,vinyl-music,Canonical label; resolve to resource ID on import
+collectible,pressing,Pressing,single_line_text_field,catalog,vinyl-music,Optional
+collectible,speed,Speed,single_line_text_field,catalog,vinyl-music,Optional
+collectible,media_condition,Media Condition,single_line_text_field,instance,vinyl-music,Optional
+collectible,sleeve_condition,Sleeve Condition,single_line_text_field,instance,vinyl-music,Optional
+collectible,production_title,Production Title,single_line_text_field,catalog,movies-tv,Canonical label; resolve to resource ID on import
+collectible,studio,Studio,single_line_text_field,catalog,movies-tv,Canonical label; resolve to resource ID on import
+collectible,actor,Actor,single_line_text_field,catalog,movies-tv,Canonical label; resolve to resource ID on import
+collectible,prop_type,Prop Type,single_line_text_field,catalog,movies-tv,Optional
+collectible,screen_used,Screen Used,boolean,instance,movies-tv,Optional
+collectible,production_used,Production Used,boolean,instance,movies-tv,Optional
+collectible,author,Author,single_line_text_field,catalog,books-magazines,Canonical label; resolve to resource ID on import
+collectible,isbn,Isbn,single_line_text_field,catalog,books-magazines,Optional
+collectible,publication,Publication,single_line_text_field,catalog,books-magazines,Canonical label; resolve to resource ID on import
+collectible,printing,Printing,single_line_text_field,catalog,books-magazines,Optional
+collectible,binding,Binding,single_line_text_field,catalog,books-magazines,Optional
+collectible,medium,Medium,single_line_text_field,catalog,art,Optional
+collectible,movement,Movement,single_line_text_field,catalog,art,Canonical label; resolve to resource ID on import
+collectible,subject,Subject,single_line_text_field,catalog,art;other-collectibles,Optional
+collectible,edition_number,Edition Number,single_line_text_field,catalog,art,Optional
+collectible,model,Model,single_line_text_field,catalog,sneakers,Canonical label; resolve to resource ID on import
+collectible,silhouette,Silhouette,single_line_text_field,catalog,sneakers,Optional
+collectible,colorway,Colorway,single_line_text_field,catalog,sneakers,Optional
+collectible,style_code,Style Code,single_line_text_field,catalog,sneakers,Optional
+collectible,size,Size,single_line_text_field,instance,sneakers,Optional
+collectible,size_system,Size System,single_line_text_field,catalog,sneakers,Optional
+collectible,original_box,Original Box,boolean,instance,sneakers,Optional
+collectible,deadstock,Deadstock,boolean,instance,sneakers,Optional

@@ -1,0 +1,14 @@
+begin;
+alter table public.directory_listings add column if not exists phone text;
+create table if not exists public.directory_photos(id uuid primary key default gen_random_uuid(),listing_id uuid not null references public.directory_listings on delete cascade,url text not null,position integer not null default 0);
+alter table public.directory_photos enable row level security;
+grant select on public.directory_photos to anon,authenticated;
+create policy directory_photos_read on public.directory_photos for select to anon,authenticated using(exists(select 1 from public.directory_listings l where l.id=listing_id and l.published));
+create table if not exists public.directory_claims(id uuid primary key default gen_random_uuid(),listing_id uuid not null references public.directory_listings,claimant_id uuid not null references auth.users,contact_name text not null,contact_email text not null,relationship text not null,evidence text not null,status text not null default 'pending' check(status in ('pending','approved','rejected')),created_at timestamptz not null default now());
+alter table public.directory_claims enable row level security;
+revoke all on public.directory_claims from anon,authenticated;
+grant insert(listing_id,claimant_id,contact_name,contact_email,relationship,evidence) on public.directory_claims to authenticated;
+grant select on public.directory_claims to authenticated;
+create policy directory_claim_insert on public.directory_claims for insert to authenticated with check(auth.uid()=claimant_id and status='pending' and exists(select 1 from public.directory_listings l where l.id=listing_id and l.published));
+create policy directory_claim_read on public.directory_claims for select to authenticated using(auth.uid()=claimant_id);
+commit;
