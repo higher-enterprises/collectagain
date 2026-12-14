@@ -3,12 +3,13 @@ import {NextRequest,NextResponse} from 'next/server';
 import {mercurFetch} from '@/lib/mercur/client';
 import {dealerConnection} from '@/lib/shopify/dealers';
 import {shopifyFetch} from '@/lib/shopify';
-import {createHash} from 'node:crypto';
+import {createHash,createHmac,randomUUID} from 'node:crypto';
 export const runtime='nodejs';
 export const maxDuration=60;
 type Variant={id:string;title:string;sku:string|null;price:{amount:string;currencyCode:string};quantityAvailable:number|null;selectedOptions:{name:string;value:string}[]};
 type Product={id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
 const fields=`id title description images(first:50){nodes{url}} variants(first:100){nodes{id title sku price{amount currencyCode} quantityAvailable selectedOptions{name value}} pageInfo{hasNextPage}}`;
+const keyForMedia=()=>process.env.CLOUDINARY_API_SECRET!;
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status});
 class ProductWriteError extends Error {constructor(public status:number,message:string){super(message);}}
 async function post(path:string,body:unknown){
@@ -50,14 +51,28 @@ async function run(req:NextRequest){
  }
  return reply({products:rows.data,shopify:!!shop});
  }
+ if(req.headers.get('content-type')?.startsWith('multipart/form-data')){
+ const form=await req.formData(); const file=form.get('file');
+ if(!(file instanceof File)||file.size>4*1024*1024||!file.size||!['image/jpeg','image/png','image/webp'].includes(file.type))return reply({error:'Choose an image up to 4 MB'},400);
+ const bytes=Buffer.from(await file.arrayBuffer());
+ if(!(bytes[0]===255&&bytes[1]===216&&bytes[2]===255 || bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) || bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'))return reply({error:'Invalid image'},400);
+ const cloud=process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,key=process.env.CLOUDINARY_API_KEY,secret=process.env.CLOUDINARY_API_SECRET;
+ if(!cloud||!key||!secret)return reply({error:'Image storage unavailable'},503);
+ const params={public_id:`collectagain/products/${id}/${randomUUID()}`,timestamp:String(Math.floor(Date.now()/1000)),overwrite:'false',allowed_formats:'jpg,jpeg,png,webp'};
+ const upload=new FormData();Object.entries(params).forEach(([k,v])=>upload.append(k,v));upload.append('file',file);upload.append('api_key',key);upload.append('signature',createHash('sha1').update(Object.entries(params).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${k}=${v}`).join('&')+secret).digest('hex'));
+ const r=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`,{method:'POST',body:upload,signal:AbortSignal.timeout(25000)});if(!r.ok)return reply({error:'Image upload failed'},502);
+ const asset=await r.json();const imageUrl=String(asset.secure_url);return reply({url:imageUrl,proof:createHmac('sha256',keyForMedia()).update(id+'\n'+imageUrl).digest('hex')});
+ }
  const body=await req.json();
  if(!['create','import','sync'].includes(body.action))return reply({error:'Invalid action'},400);
  let sourceKey:string;let snapshot:Product;let domain:string|null=null;
  if(body.action==='create'){
  if(typeof body.title!=='string'||!body.title.trim()||body.title.length>250||typeof body.requestId!=='string'||!/^[a-f0-9-]{36}$/i.test(body.requestId))return reply({error:'Invalid title or request ID'},400);
  const price=Number(body.price);if(!Number.isFinite(price)||price<0||!Number.isSafeInteger(Number(body.quantity))||Number(body.quantity)<0)return reply({error:'Invalid price or quantity'},400);
+ const media=body.images??[];
+ if(!Array.isArray(media)||media.length>12||media.some((m: {url?:unknown;proof?:unknown})=>!m||typeof m.url!=='string'||typeof m.proof!=='string'||!keyForMedia()||m.proof!==createHmac('sha256',keyForMedia()).update(id+'\n'+m.url).digest('hex')))return reply({error:'Invalid product images'},400);
  sourceKey='native:'+body.requestId;
- snapshot={id:sourceKey,title:body.title.trim(),description:String(body.description??'').slice(0,20000),images:{nodes:[]},variants:{nodes:[{id:sourceKey,title:'Default',sku:String(body.sku??'').slice(0,200),price:{amount:price.toFixed(2),currencyCode:'USD'},quantityAvailable:Number(body.quantity),selectedOptions:[{name:'Title',value:'Default'}]}],pageInfo:{hasNextPage:false}}};
+ snapshot={id:sourceKey,title:body.title.trim(),description:String(body.description??'').slice(0,20000),images:{nodes:media.map((m:{url:string})=>({url:m.url}))},variants:{nodes:[{id:sourceKey,title:'Default',sku:String(body.sku??'').slice(0,200),price:{amount:price.toFixed(2),currencyCode:'USD'},quantityAvailable:Number(body.quantity),selectedOptions:[{name:'Title',value:'Default'}]}],pageInfo:{hasNextPage:false}}};
  }else{
  if(!shop||typeof body.shopifyId!=='string'||!/^gid:\/\/shopify\/Product\/\d+$/.test(body.shopifyId))return reply({error:'Invalid Shopify product'},400);
  domain=shop.domain;sourceKey=`shopify:${domain}:${body.shopifyId}`;
