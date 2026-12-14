@@ -75,7 +75,7 @@ async function run(req:NextRequest){
  const productFields={title:snapshot.title,description:snapshot.description,images:snapshot.images.nodes.map(x=>({url:x.url})),thumbnail:snapshot.images.nodes[0]?.url??null,metadata};
  if(old.data?.product_id){
  const productId=old.data.product_id;
- const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/products?id=${encodeURIComponent(productId)}&seller_id=${encodeURIComponent(seller.id)}`);
+ const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/sellers/${encodeURIComponent(seller.id)}/products?limit=100`);
  const current=await mercurFetch<{product:{status:string;metadata?:Record<string,unknown>}}>(`/admin/products/${encodeURIComponent(productId)}?fields=id,status,metadata`);
  if(!owned.products.some(p=>p.id===productId)||current.product.metadata?.ca_listing_id!==id||current.product.metadata?.ca_source_key!==sourceKey||current.product.status!=='draft')return reply({error:'Draft ownership check failed'},409);
  const before=old.data.snapshot as Product;
@@ -98,7 +98,7 @@ async function run(req:NextRequest){
           : [],variants:snapshot.variants.nodes.map(v=>({title:v.title,sku:v.sku||null,options:snapshot.variants.nodes.length > 1
           ? Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value]))
           : {},metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
- const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/products?id=${encodeURIComponent(result.product.id)}&seller_id=${encodeURIComponent(seller.id)}`);
+ const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/sellers/${encodeURIComponent(seller.id)}/products?limit=100`);
  if(!owned.products.some(p=>p.id===result.product.id))return reply({error:'Seller assignment not verified; administrator must reconcile draft'},409);
  const saved=await db.from('ca_commerce_products').update({product_id:result.product.id}).eq('listing_id',id).eq('source_key',sourceKey);if(saved.error)throw saved.error;
  return reply({productId:result.product.id});
