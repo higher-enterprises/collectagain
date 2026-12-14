@@ -7,7 +7,7 @@ import {createHash,createHmac,randomUUID} from 'node:crypto';
 export const runtime='nodejs';
 export const maxDuration=60;
 type Variant={id:string;title:string;sku:string|null;price:{amount:string;currencyCode:string};quantityAvailable:number|null;selectedOptions:{name:string;value:string}[]};
-type Product={category?:string;classification?:Record<string,string>;tags?:string[];id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
+type Product={publication?:'published'|'draft';category?:string;classification?:Record<string,string>;tags?:string[];id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
 const fields=`id title description productType vendor tags categoryField:metafield(namespace:"collectible",key:"category"){value} yearField:metafield(namespace:"collectible",key:"year"){value} catalogIdField:metafield(namespace:"collectible",key:"catalog_id"){value} images(first:50){nodes{url} pageInfo{hasNextPage}} variants(first:100){nodes{id title sku price{amount currencyCode} availableForSale selectedOptions{name value}} pageInfo{hasNextPage}}`;
 const browseFields=`id title featuredImage{url} availableForSale priceRange{minVariantPrice{amount currencyCode}}`;
 class ShopifyImportError extends Error {}
@@ -26,6 +26,26 @@ async function post(path:string,body:unknown){
  const r=await fetch(base.replace(/\/$/,'')+path,{method:'POST',headers:{Authorization:`Basic ${key}`,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
  if(!r.ok){const detail=await r.json().catch(()=>({}));const msg=typeof detail.message==='string'?detail.message.slice(0,350):'Request rejected';console.error('Mercur product write',r.status,msg);throw new ProductWriteError(r.status,r.status===400||r.status===422?`Mercur validation (${r.status}): ${msg}`:`Mercur product write failed (${r.status})`);}
  return await r.json() as {product:{id:string;handle:string;metadata?:Record<string,unknown>}};
+}
+// Publish only after a seller-scoped offer exists. Never recreate an existing offer.
+async function publishProduct(productId:string,sellerId:string,snapshot:Product){
+ const settings=JSON.parse(process.env.MERCUR_SELLER_FULFILLMENT_JSON||'{}')[sellerId] as {shippingProfileId:string;stockLocationId:string;salesChannelId:string}|undefined;
+ if(!settings?.shippingProfileId||!settings.stockLocationId||!settings.salesChannelId)throw new ProductWriteError(409,'Draft saved. Configure the seller shipping profile, stock location and marketplace sales channel before publishing.');
+ if(snapshot.id.startsWith('gid://shopify/'))throw new ProductWriteError(409,'Draft saved. Shopify inventory synchronization must be configured before publishing imported inventory.');
+ const product=await mercurFetch<{product:{variants:{id:string;metadata?:Record<string,unknown>}[]}}>(`/admin/products/${encodeURIComponent(productId)}?fields=id,*variants`);
+ const offers=[];
+ for(const v of snapshot.variants.nodes){
+ const variant=product.product.variants.find(x=>x.metadata?.ca_source_variant_id===v.id)??(snapshot.variants.nodes.length===1&&product.product.variants.length===1?product.product.variants[0]:undefined);
+ const amount=Number(v.price.amount),quantity=v.quantityAvailable;
+ if(!variant||!Number.isFinite(amount)||amount<=0||v.price.currencyCode.toUpperCase()!=='USD'||quantity===null||!Number.isSafeInteger(quantity)||quantity<0)throw new ProductWriteError(400,'Draft saved. A positive USD price and known inventory are required.');
+ const sku=v.sku?.trim()||`CA-${variant.id}`;
+ const existing=await mercurFetch<{offers:{id:string;sku:string;prices:{amount:number;currency_code:string}[]}[]}>(`/admin/offers?seller_id=${encodeURIComponent(sellerId)}&variant_id=${encodeURIComponent(variant.id)}&limit=2`);
+ if(existing.offers.length)throw new ProductWriteError(409,'Draft saved. An existing offer requires reconciliation before publication; no duplicate offer was created.');
+ offers.push({sku,variant_id:variant.id,shipping_profile_id:settings.shippingProfileId,prices:[{amount,currency_code:'usd'}],inventory_items:[{sku,title:snapshot.title,required_quantity:1,stock_levels:[{location_id:settings.stockLocationId,stocked_quantity:quantity}]}]});
+ }
+ await mercurFetch('/admin/offers/batch',{method:'POST',body:JSON.stringify({seller_id:sellerId,offers})});
+ await post(`/admin/products/${encodeURIComponent(productId)}`,{status:'published',sales_channels:[{id:settings.salesChannelId}]});
+ snapshot.publication='published';
 }
 function cleanClassification(value:unknown):Record<string,string>{return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).slice(0,40).filter(([k,v])=>k.length<=80&&typeof v==='string').map(([k,v])=>[k,String(v).slice(0,500)])):{};}
 async function run(req:NextRequest){
@@ -88,7 +108,7 @@ async function run(req:NextRequest){
  const media=body.images??[];if(!Array.isArray(media)||media.length>12||media.some((m:{url:string;proof:string})=>!m||typeof m.url!=='string'||(!snapshot.images.nodes.some(x=>x.url===m.url)&&(!keyForMedia()||m.proof!==createHmac('sha256',keyForMedia()).update(id+'\n'+m.url).digest('hex')))))return reply({error:'Invalid images'},400);
  snapshot.title=body.title.trim();snapshot.description=String(body.description??'').slice(0,20000);snapshot.images={nodes:media.map((m:{url:string})=>({url:m.url}))};snapshot.category=String(body.category??'').slice(0,100);snapshot.classification=cleanClassification(body.classification);
  await post(`/admin/products/${encodeURIComponent(productId)}`,{title:snapshot.title,description:snapshot.description,images:snapshot.images.nodes,thumbnail:snapshot.images.nodes[0]?.url??null,metadata:{...current.product.metadata,ca_category:snapshot.category,ca_classification:snapshot.classification}});
- const saved=await db.from('ca_commerce_products').update({snapshot,updated_at:new Date().toISOString()}).eq('listing_id',id).eq('source_key',body.sourceKey);if(saved.error)throw saved.error;return reply({productId});
+ const saved=await db.from('ca_commerce_products').update({snapshot,updated_at:new Date().toISOString()}).eq('listing_id',id).eq('source_key',body.sourceKey);if(saved.error)throw saved.error;if(body.publish===true){await publishProduct(productId,sellerId,snapshot);const published=await db.from('ca_commerce_products').update({snapshot}).eq('listing_id',id).eq('source_key',body.sourceKey);if(published.error)throw published.error;}return reply({productId,publication:snapshot.publication??'draft'});
  }
  if(!['create','import','sync'].includes(body.action))return reply({error:'Invalid action'},400);
  let sourceKey:string;let snapshot:Product;let domain:string|null=null;
@@ -118,7 +138,7 @@ async function run(req:NextRequest){
  if(body.action==='create'){snapshot.category=String(body.category??'').slice(0,100);snapshot.classification=cleanClassification(body.classification);}
  const handle='ca-'+createHash('sha256').update(id+':'+sourceKey).digest('hex').slice(0,40);
  const old=await db.from('ca_commerce_products').select('*').eq('listing_id',id).eq('source_key',sourceKey).maybeSingle();if(old.error)throw old.error;
- if(old.data?.product_id&&body.action!=='sync')return reply({productId:old.data.product_id,existing:true});
+ if(old.data?.product_id&&body.action!=='sync')return reply({productId:old.data.product_id,existing:true,publication:(old.data.snapshot as Product).publication??'draft'});
  if(body.action==='sync'&&!old.data?.product_id)return reply({error:'Import first'},409);
  const metadata={ca_listing_id:id,ca_source_key:sourceKey,ca_shopify_domain:domain,ca_source_variants:snapshot.variants.nodes,ca_category:snapshot.category??null,ca_classification:snapshot.classification??{}};
  const productFields={title:snapshot.title,description:snapshot.description,images:snapshot.images.nodes.map(x=>({url:x.url})),thumbnail:snapshot.images.nodes[0]?.url??null,metadata};
@@ -153,7 +173,8 @@ async function run(req:NextRequest){
           ? Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value]))
           : {},metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
  const saved=await db.from('ca_commerce_products').update({product_id:result.product.id}).eq('listing_id',id).eq('source_key',sourceKey);if(saved.error)throw saved.error;
- return reply({productId:result.product.id});
+ if(body.publish===true){await publishProduct(result.product.id,sellerId,snapshot);const published=await db.from('ca_commerce_products').update({snapshot}).eq('listing_id',id).eq('source_key',sourceKey);if(published.error)throw published.error;}
+ return reply({productId:result.product.id,publication:snapshot.publication??'draft'});
  }catch(e){if(e instanceof ShopifyImportError)return reply({error:e.message},502);console.error('Commerce draft operation',e instanceof Error?e.message.slice(0,200):'Database error');return reply({error:e instanceof ProductWriteError?e.message:'Commerce operation failed. Check server logs; do not retry unresolved creations.'},502);}
 }
 export const GET=run;export const POST=run;
