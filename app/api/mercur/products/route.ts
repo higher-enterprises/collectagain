@@ -8,7 +8,15 @@ export const runtime='nodejs';
 export const maxDuration=60;
 type Variant={id:string;title:string;sku:string|null;price:{amount:string;currencyCode:string};quantityAvailable:number|null;selectedOptions:{name:string;value:string}[]};
 type Product={id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
-const fields=`id title description images(first:50){nodes{url}} variants(first:100){nodes{id title sku price{amount currencyCode} quantityAvailable selectedOptions{name value}} pageInfo{hasNextPage}}`;
+const fields=`id title description productType vendor tags categoryField:metafield(namespace:"collectible",key:"category"){value} yearField:metafield(namespace:"collectible",key:"year"){value} catalogIdField:metafield(namespace:"collectible",key:"catalog_id"){value} images(first:50){nodes{url} pageInfo{hasNextPage}} variants(first:100){nodes{id title sku price{amount currencyCode} availableForSale selectedOptions{name value}} pageInfo{hasNextPage}}`;
+const browseFields=`id title featuredImage{url} availableForSale priceRange{minVariantPrice{amount currencyCode}}`;
+class ShopifyImportError extends Error {}
+async function importShopifyFetch<T>(...args:Parameters<typeof shopifyFetch>):Promise<T>{
+ try{return await shopifyFetch<T>(...args);}catch(e){
+ console.error('Shopify importer:',e instanceof Error?e.message.slice(0,1000):'Unknown error');
+ throw new ShopifyImportError('Unable to retrieve Shopify inventory. Check the connected store permissions and server logs.');
+ }
+}
 const keyForMedia=()=>process.env.CLOUDINARY_API_SECRET!;
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status});
 class ProductWriteError extends Error {constructor(public status:number,message:string){super(message);}}
@@ -46,7 +54,7 @@ async function run(req:NextRequest){
  if(req.nextUrl.searchParams.get('source')==='shopify'){
  if(!shop)return reply({error:'Connect Shopify first'},409);
  const cursor=req.nextUrl.searchParams.get('cursor');
- const result=await shopifyFetch<{products:{nodes:Product[];pageInfo:{hasNextPage:boolean;endCursor:string|null}}}>(`query($cursor:String){products(first:10,after:$cursor){nodes{${fields}} pageInfo{hasNextPage endCursor}}}`,{cursor},shop);
+ const result=await importShopifyFetch<{products:{nodes:{id:string;title:string;featuredImage:{url:string}|null;availableForSale:boolean;priceRange:{minVariantPrice:{amount:string;currencyCode:string}}}[];pageInfo:{hasNextPage:boolean;endCursor:string|null}}}>(`query($cursor:String){products(first:24,after:$cursor){nodes{${browseFields}} pageInfo{hasNextPage endCursor}}}`,{cursor},shop);
  return reply(result.products);
  }
  return reply({products:rows.data,shopify:!!shop});
@@ -76,9 +84,17 @@ async function run(req:NextRequest){
  }else{
  if(!shop||typeof body.shopifyId!=='string'||!/^gid:\/\/shopify\/Product\/\d+$/.test(body.shopifyId))return reply({error:'Invalid Shopify product'},400);
  domain=shop.domain;sourceKey=`shopify:${domain}:${body.shopifyId}`;
- const result=await shopifyFetch<{product:Product|null}>(`query($id:ID!){product(id:$id){${fields}}}`,{id:body.shopifyId},shop);
+ const result=await importShopifyFetch<{product:Product|null}>(`query($id:ID!){product(id:$id){${fields}}}`,{id:body.shopifyId},shop);
  if(!result.product)return reply({error:'Product unavailable through Shopify Storefront API'},404);
  snapshot=result.product;
+ // Exact inventory is optional under Storefront permissions. Never infer a quantity from availability.
+ snapshot.variants.nodes=snapshot.variants.nodes.map(v=>({...v,quantityAvailable:null}));
+ try{
+ const stock=await shopifyFetch<{product:{variants:{nodes:{id:string;quantityAvailable:number|null}[]}}|null}>(`query($id:ID!){product(id:$id){variants(first:100){nodes{id quantityAvailable}}}}`,{id:body.shopifyId},shop);
+ const quantities=new Map(stock.product?.variants.nodes.map(v=>[v.id,v.quantityAvailable])??[]);
+ snapshot.variants.nodes=snapshot.variants.nodes.map(v=>({...v,quantityAvailable:quantities.get(v.id)??null}));
+ }catch{console.warn('Shopify exact stock unavailable; preserving unknown quantities');}
+ if((snapshot.images as {pageInfo?:{hasNextPage:boolean}}).pageInfo?.hasNextPage)return reply({error:'Product exceeds the 50-image import limit'},422);
  if(snapshot.variants.pageInfo.hasNextPage)return reply({error:'More than 100 variants: import not supported in this test'},422);
  }
  const handle='ca-'+createHash('sha256').update(id+':'+sourceKey).digest('hex').slice(0,40);
@@ -119,6 +135,6 @@ async function run(req:NextRequest){
           : {},metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
  const saved=await db.from('ca_commerce_products').update({product_id:result.product.id}).eq('listing_id',id).eq('source_key',sourceKey);if(saved.error)throw saved.error;
  return reply({productId:result.product.id});
- }catch(e){console.error('Commerce draft operation',e instanceof Error?e.message.slice(0,200):'Database error');return reply({error:e instanceof ProductWriteError?e.message:'Commerce operation failed. Check server logs; do not retry unresolved creations.'},502);}
+ }catch(e){if(e instanceof ShopifyImportError)return reply({error:e.message},502);console.error('Commerce draft operation',e instanceof Error?e.message.slice(0,200):'Database error');return reply({error:e instanceof ProductWriteError?e.message:'Commerce operation failed. Check server logs; do not retry unresolved creations.'},502);}
 }
 export const GET=run;export const POST=run;
