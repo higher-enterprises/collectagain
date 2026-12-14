@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import {Bell,MessageCircle,UserRound,ListChecks} from 'lucide-react';
+import {Settings} from 'lucide-react';
 import NotificationUnread from '@/components/notification-unread';
 import BusinessBranding from '@/components/business-branding';
 import {Manrope,Inter} from 'next/font/google';
 const headingFont=Manrope({subsets:['latin'],variable:'--bc-heading'});
 const bodyFont=Inter({subsets:['latin'],variable:'--bc-body'});
 import {useEffect,useState} from 'react';
-import {Building2,MapPin,ShoppingBag,Users,Inbox,Plus,Gavel,Repeat2} from 'lucide-react';
+import {Building2,MapPin,ShoppingBag,Users,Inbox,Plus,Repeat2} from 'lucide-react';
 import ProCommerceSettings from '@/components/pro-commerce-settings';
 import ProMercurSettings from '@/components/pro-mercur-settings';
 import ProShopifySettings from '@/components/pro-shopify-settings';
@@ -25,12 +26,12 @@ const sections=[
  {id:'profile',label:'Business profile',icon:Building2},
  {id:'location',label:'Location & hours',icon:MapPin},
  {id:'marketplace',label:'Marketplace',icon:ShoppingBag},
- {id:'shopify',label:'Shopify store',icon:ShoppingBag},
- {id:'auctions',label:'Auctions',icon:Gavel},
+
  {id:'trade',label:'Trademats',icon:Repeat2},
  {id:'want',label:'Want list',icon:ListChecks},
  {id:'team',label:'Team access',icon:Users},
  {id:'inbox',label:'Business inbox',icon:Inbox},
+ {id:'settings',label:'Account settings',icon:Settings},
 ] as const;
 type Section=typeof sections[number]['id'];
 
@@ -188,8 +189,8 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
        </section>
        <div hidden={currentSection!=='location'}><ProLocationSettings listingId={business.id}/></div>
        {approved&&currentSection==='marketplace'&&<ProMercurSettings listingId={business.id}/>}
-       {approved&&currentSection==='shopify'&&<div><ProShopifySettings listingId={business.id}/></div>}
-       {approved&&currentSection==='auctions'&&<div><ProCommerceSettings listingId={business.id} area="auctions"/></div>}
+       {approved&&currentSection==='settings'&&<section className={styles.card}><h2>Account settings</h2><div className={styles.subsection}><h3>Shopify integration</h3><ProShopifySettings listingId={business.id}/></div><div className={styles.subsection}><h3>eBay integration</h3><ProCommerceSettings listingId={business.id} area="auctions"/></div></section>}
+       
        {approved&&currentSection==='trade'&&<div><ProCommerceSettings listingId={business.id} area="trade"/></div>}
        {approved&&currentSection==='want'&&<ProCommerceSettings key="want" listingId={business.id} area="want"/>}
        
