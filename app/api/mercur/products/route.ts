@@ -7,7 +7,7 @@ import {createHash,createHmac,randomUUID} from 'node:crypto';
 export const runtime='nodejs';
 export const maxDuration=60;
 type Variant={id:string;title:string;sku:string|null;price:{amount:string;currencyCode:string};quantityAvailable:number|null;selectedOptions:{name:string;value:string}[]};
-type Product={id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
+type Product={category?:string;classification?:Record<string,string>;tags?:string[];id:string;title:string;description:string;images:{nodes:{url:string}[]};variants:{nodes:Variant[];pageInfo:{hasNextPage:boolean}}};
 const fields=`id title description productType vendor tags categoryField:metafield(namespace:"collectible",key:"category"){value} yearField:metafield(namespace:"collectible",key:"year"){value} catalogIdField:metafield(namespace:"collectible",key:"catalog_id"){value} images(first:50){nodes{url} pageInfo{hasNextPage}} variants(first:100){nodes{id title sku price{amount currencyCode} availableForSale selectedOptions{name value}} pageInfo{hasNextPage}}`;
 const browseFields=`id title featuredImage{url} availableForSale priceRange{minVariantPrice{amount currencyCode}}`;
 class ShopifyImportError extends Error {}
@@ -27,6 +27,7 @@ async function post(path:string,body:unknown){
  if(!r.ok){const detail=await r.json().catch(()=>({}));const msg=typeof detail.message==='string'?detail.message.slice(0,350):'Request rejected';console.error('Mercur product write',r.status,msg);throw new ProductWriteError(r.status,r.status===400||r.status===422?`Mercur validation (${r.status}): ${msg}`:`Mercur product write failed (${r.status})`);}
  return await r.json() as {product:{id:string;handle:string;metadata?:Record<string,unknown>}};
 }
+function cleanClassification(value:unknown):Record<string,string>{return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).slice(0,40).filter(([k,v])=>k.length<=80&&typeof v==='string').map(([k,v])=>[k,String(v).slice(0,500)])):{};}
 async function run(req:NextRequest){
  try{
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
@@ -53,9 +54,11 @@ async function run(req:NextRequest){
  const rows=await db.from('ca_commerce_products').select('*').eq('listing_id',id).order('updated_at',{ascending:false});if(rows.error)throw rows.error;
  if(req.nextUrl.searchParams.get('source')==='shopify'){
  if(!shop)return reply({error:'Connect Shopify first'},409);
+ const detailId=req.nextUrl.searchParams.get('product');
+ if(detailId){if(!/^gid:\/\/shopify\/Product\/\d+$/.test(detailId))return reply({error:'Invalid Shopify ID'},400);const detail=await importShopifyFetch<{product:Product|null}>(`query($id:ID!){product(id:$id){${fields}}}`,{id:detailId},shop);return reply(detail);}
  const cursor=req.nextUrl.searchParams.get('cursor');
  const result=await importShopifyFetch<{products:{nodes:{id:string;title:string;featuredImage:{url:string}|null;availableForSale:boolean;priceRange:{minVariantPrice:{amount:string;currencyCode:string}}}[];pageInfo:{hasNextPage:boolean;endCursor:string|null}}}>(`query($cursor:String){products(first:24,after:$cursor){nodes{${browseFields}} pageInfo{hasNextPage endCursor}}}`,{cursor},shop);
- return reply(result.products);
+ return reply({...result.products,nodes:result.products.nodes.map(p=>({...p,sourceKey:`shopify:${shop.domain}:${p.id}`}))});
  }
  return reply({products:rows.data,shopify:!!shop});
  }
@@ -72,6 +75,21 @@ async function run(req:NextRequest){
  const asset=await r.json();const imageUrl=String(asset.secure_url);return reply({url:imageUrl,proof:createHmac('sha256',keyForMedia()).update(id+'\n'+imageUrl).digest('hex')});
  }
  const body=await req.json();
+ if(body.action==='edit'||body.action==='delete'){
+ const row=await db.from('ca_commerce_products').select('*').eq('listing_id',id).eq('source_key',String(body.sourceKey)).single();
+ if(row.error||!row.data?.product_id)return reply({error:'Unresolved product requires reconciliation'},409);
+ const productId=String(row.data.product_id);let owned=false;
+ for(let offset=0;;offset+=50){const page=await mercurFetch<{products:{id:string}[];count:number}>(`/admin/sellers/${encodeURIComponent(sellerId)}/products?limit=50&offset=${offset}`);if(page.products.some(p=>p.id===productId)){owned=true;break;}if(!page.products.length||offset+50>=page.count)break;}
+ const current=await mercurFetch<{product:{status:string;metadata?:Record<string,unknown>}}>(`/admin/products/${encodeURIComponent(productId)}?fields=id,status,metadata`);
+ if(!owned||current.product.status!=='draft'||current.product.metadata?.ca_listing_id!==id||current.product.metadata?.ca_source_key!==body.sourceKey)return reply({error:'Only owned drafts may be changed here'},409);
+ if(body.action==='delete'){await mercurFetch(`/admin/products/${encodeURIComponent(productId)}`,{method:'DELETE'});const removed=await db.from('ca_commerce_products').delete().eq('listing_id',id).eq('source_key',body.sourceKey);if(removed.error)throw removed.error;return reply({deleted:true});}
+ const snapshot=row.data.snapshot as Product;
+ if(typeof body.title!=='string'||!body.title.trim()||body.title.length>250)return reply({error:'Invalid title'},400);
+ const media=body.images??[];if(!Array.isArray(media)||media.length>12||media.some((m:{url:string;proof:string})=>!m||typeof m.url!=='string'||(!snapshot.images.nodes.some(x=>x.url===m.url)&&(!keyForMedia()||m.proof!==createHmac('sha256',keyForMedia()).update(id+'\n'+m.url).digest('hex')))))return reply({error:'Invalid images'},400);
+ snapshot.title=body.title.trim();snapshot.description=String(body.description??'').slice(0,20000);snapshot.images={nodes:media.map((m:{url:string})=>({url:m.url}))};snapshot.category=String(body.category??'').slice(0,100);snapshot.classification=cleanClassification(body.classification);
+ await post(`/admin/products/${encodeURIComponent(productId)}`,{title:snapshot.title,description:snapshot.description,images:snapshot.images.nodes,thumbnail:snapshot.images.nodes[0]?.url??null,metadata:{...current.product.metadata,ca_category:snapshot.category,ca_classification:snapshot.classification}});
+ const saved=await db.from('ca_commerce_products').update({snapshot,updated_at:new Date().toISOString()}).eq('listing_id',id).eq('source_key',body.sourceKey);if(saved.error)throw saved.error;return reply({productId});
+ }
  if(!['create','import','sync'].includes(body.action))return reply({error:'Invalid action'},400);
  let sourceKey:string;let snapshot:Product;let domain:string|null=null;
  if(body.action==='create'){
@@ -97,11 +115,12 @@ async function run(req:NextRequest){
  if((snapshot.images as {pageInfo?:{hasNextPage:boolean}}).pageInfo?.hasNextPage)return reply({error:'Product exceeds the 50-image import limit'},422);
  if(snapshot.variants.pageInfo.hasNextPage)return reply({error:'More than 100 variants: import not supported in this test'},422);
  }
+ if(body.action==='create'){snapshot.category=String(body.category??'').slice(0,100);snapshot.classification=cleanClassification(body.classification);}
  const handle='ca-'+createHash('sha256').update(id+':'+sourceKey).digest('hex').slice(0,40);
  const old=await db.from('ca_commerce_products').select('*').eq('listing_id',id).eq('source_key',sourceKey).maybeSingle();if(old.error)throw old.error;
  if(old.data?.product_id&&body.action!=='sync')return reply({productId:old.data.product_id,existing:true});
  if(body.action==='sync'&&!old.data?.product_id)return reply({error:'Import first'},409);
- const metadata={ca_listing_id:id,ca_source_key:sourceKey,ca_shopify_domain:domain,ca_source_variants:snapshot.variants.nodes};
+ const metadata={ca_listing_id:id,ca_source_key:sourceKey,ca_shopify_domain:domain,ca_source_variants:snapshot.variants.nodes,ca_category:snapshot.category??null,ca_classification:snapshot.classification??{}};
  const productFields={title:snapshot.title,description:snapshot.description,images:snapshot.images.nodes.map(x=>({url:x.url})),thumbnail:snapshot.images.nodes[0]?.url??null,metadata};
  if(old.data?.product_id){
  const productId=old.data.product_id;
