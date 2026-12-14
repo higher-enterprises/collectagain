@@ -64,8 +64,8 @@ export const ebay:AuctionProvider={id:'ebay',name:'eBay',async search(q:AuctionQ
  const sport=ebaySportAspect(q.category,q.subcategory||'');
  const child=validSubcategory(q.category,q.subcategory||'');
  if(q.seller){
-   if(!/^[a-zA-Z0-9_.-]{1,64}$/.test(q.seller)||!/^\d{1,12}$/.test(q.sellerCategoryId??''))throw new Error('Invalid eBay seller settings.');
-   params.set('category_ids',q.sellerCategoryId!);
+   if(!/^[a-zA-Z0-9_.-]{1,64}$/.test(q.seller)||(q.sellerCategoryId!==undefined&&!/^\d{1,12}$/.test(q.sellerCategoryId)))throw new Error('Invalid eBay seller settings.');
+   params.set('category_ids',q.sellerCategoryId??'1');
  }
  if(sport && cat) params.set('aspect_filter',`categoryId:${cat[1]},Sport:{${sport}}`);
  const keyword=[q.q,cat?.[2],sport?'':child,q.era?`(${Array.from({length:10},(_,i)=>q.era!+i).join(',')})`:''].filter(Boolean).join(' '); if(keyword)params.set('q',keyword);

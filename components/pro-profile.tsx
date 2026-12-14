@@ -16,8 +16,8 @@ import s from './pros.module.css';
 type ProEvent={id:string;title:string;description:string|null;starts_at:string};
 export default function ProProfile({listing:l,events,products,commerce,auctions,shopConnected}:{listing:Listing;events:ProEvent[];products:ProProduct[];commerce:{ebay:ProEbaySettings|null;entries:ExchangeEntry[]};auctions:Auction[]|null;shopConnected:boolean}){
  const categories=listingCategories(l);
- const cover=directoryImage(l);
- const logo=cover.startsWith('/images/pros/logos/');
+ const cover=l.header_image_url||directoryImage(l);
+ const logo=!l.header_image_url&&cover.startsWith('/images/pros/logos/');
  const [summary,S]=useState('');
  const [offer,setOffer]=useState<ExchangeTarget|null>(null);
  const [offerVersion,setOfferVersion]=useState(0);
@@ -37,7 +37,7 @@ export default function ProProfile({listing:l,events,products,commerce,auctions,
    <img src={cover} className={s.cover} alt={logo?l.name+' logo':''}
      style={logo?{objectFit:'contain',background:'#f5eee4',padding:16}:undefined}/>
    <header className={s.identity}>
-     <Store size={35} className={s.icon}/>
+     {l.logo_url?<img src={l.logo_url} alt={`${l.name} logo`} style={{width:64,height:64,objectFit:"contain"}}/>:<Store size={35} className={s.icon}/>}
      <div>
        <h1>{l.name}</h1>
        <p className={s.muted}>{[categories.join(' · '),[l.city,l.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</p>

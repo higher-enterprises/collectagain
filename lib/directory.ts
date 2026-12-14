@@ -89,7 +89,7 @@ export const locationTypeLabels = {
  storefront:'Storefront',home_based:'Home-Based Dealer',online_only:'Online Only',
 } as const;
 export type LocationType=keyof typeof locationTypeLabels;
-export type Listing={location_type?:LocationType|null;visit_mode?:'posted_hours'|'appointment_only'|null;
+export type Listing={header_image_url?:string|null;logo_url?:string|null;location_type?:LocationType|null;visit_mode?:'posted_hours'|'appointment_only'|null;
  public_hours?:string;pro_public_ready?:boolean;appointment_booking_enabled?:boolean;capabilities?:Capability[];business_policies?:string;buying_now?:string;buying_updated_at?:string|null;marketplace_handles?:string[];directory_locations?:DirectoryLocation[];directory_photos?:DirectoryPhoto[];phone?:string|null;postal_code?:string|null;
   id: string;slug:string;name:string;category:string;city:string;region:string;description:string;image_url:string;specialties:string[];services:string[];latitude:number|null;longitude:number|null;website_url:string|null;email:string|null;featured:boolean;is_demo:boolean;online_only:boolean};
 

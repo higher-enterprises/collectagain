@@ -8,5 +8,5 @@ export function dealerAuctionReference(slug:string){
 
 export function getDealerAuctions(settings:ProEbaySettings,slug:string,page=1){
  return ebay.search({q:'',category:'',min:'',max:'',hours:'',condition:'',country:'',free:false,sort:'ending',
-   page,seller:settings.seller_username??undefined,sellerCategoryId:settings.category_id,affiliateReference:dealerAuctionReference(slug)});
+   page,seller:settings.seller_username??undefined,sellerCategoryId:undefined,affiliateReference:dealerAuctionReference(slug)});
 }

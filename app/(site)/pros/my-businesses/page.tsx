@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import {Bell,MessageCircle,UserRound,ListChecks} from 'lucide-react';
+import NotificationUnread from '@/components/notification-unread';
+import BusinessBranding from '@/components/business-branding';
 import {Manrope,Inter} from 'next/font/google';
 const headingFont=Manrope({subsets:['latin'],variable:'--bc-heading'});
 const bodyFont=Inter({subsets:['latin'],variable:'--bc-body'});
 import {useEffect,useState} from 'react';
-import {Building2,MapPin,ShoppingBag,Users,Inbox,Plus,Gavel,Repeat2,PackageCheck} from 'lucide-react';
-import DealerConsignments from '@/components/collection-consignment';
+import {Building2,MapPin,ShoppingBag,Users,Inbox,Plus,Gavel,Repeat2} from 'lucide-react';
 import ProCommerceSettings from '@/components/pro-commerce-settings';
 import ProMercurSettings from '@/components/pro-mercur-settings';
 import ProShopifySettings from '@/components/pro-shopify-settings';
@@ -25,8 +27,8 @@ const sections=[
  {id:'marketplace',label:'Marketplace',icon:ShoppingBag},
  {id:'shopify',label:'Shopify store',icon:ShoppingBag},
  {id:'auctions',label:'Auctions',icon:Gavel},
- {id:'trade',label:'Trademats & Want List',icon:Repeat2},
- {id:'consignments',label:'Consignments',icon:PackageCheck},
+ {id:'trade',label:'Trademats',icon:Repeat2},
+ {id:'want',label:'Want list',icon:ListChecks},
  {id:'team',label:'Team access',icon:Users},
  {id:'inbox',label:'Business inbox',icon:Inbox},
 ] as const;
@@ -71,20 +73,17 @@ export default function Page(){
  },[db]);
 
  return <main className={`${styles.page} ${styles.dashboardV2} ${headingFont.variable} ${bodyFont.variable}`}>
-   <header className={styles.topBar}><strong>Business Center</strong><div><Link href="https://www.collectagain.com">Collector website ↗</Link><details><summary>Account</summary><button onClick={async()=>{const {error}=await db.auth.signOut();if(error){setLoadError(error.message);return;}window.location.assign('/business/login');}}>Sign out</button></details></div></header>
-   <header className={styles.heading}>
-     <div><h1>My Businesses</h1></div>
-     <Link className={styles.secondary} href="/business/verify"><Plus size={16}/> Find a business to claim</Link>
-   </header>
+   <div className={styles.accountTools}><Link href="/community/messages" aria-label="Messages"><MessageCircle size={22}/></Link><Link href="/community/notifications" aria-label="Notifications"><Bell size={22}/><NotificationUnread/></Link><details><summary aria-label="Account"><UserRound size={24}/></summary><button onClick={async()=>{const {error}=await db.auth.signOut();if(error){setLoadError(error.message);return;}window.location.assign('/business/login');}}>Sign out</button></details></div>
+   
    {!loading && claims.some(claim=>claim.status!=='approved') && <section className={styles.card}><h2>Business applications</h2>{claims.filter(claim=>claim.status!=='approved').map(claim=><p key={claim.id}>{new Date(claim.created_at).toLocaleDateString()} · {claim.status==='pending'?'Awaiting verification':claim.status==='approved'?'Approved':'Not approved'}</p>)}</section>}
    {loading?<p role="status">Loading your businesses…</p>:loadError?<p role="alert">{loadError}</p>:business?
      <BusinessWorkspace key={business.id} business={business} businesses={businesses} onSelect={setSelectedId}
        onSave={updated=>setBusinesses(items=>items.map(item=>item.id===updated.id?updated:item))}/>: 
      <section className={styles.card}>
-       <h2>No assigned businesses</h2>
+       <h2>No assigned businesses</h2><Link href="/business/verify" className={styles.primary}>Add or claim a business</Link>
        <p>Find your listing in Pros and submit a claim. It will appear here once your access is approved.</p>
      </section>}
-   <Link className={styles.secondary} href="/business/verify">Claim or add another business</Link>
+   
  </main>;
 }
 
@@ -150,6 +149,7 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
          {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
        </select>
      </label>
+     <Link className={styles.claimLink} href="/business/verify">+ Add or claim a business</Link>
      <nav aria-label="Business settings" className={styles.nav}>
        <button aria-current={currentSection==='overview'?'true':undefined} onClick={()=>setSection('overview')}><Building2 size={18}/>Overview</button>
        {!approved&&<button aria-current={currentSection==='verification'?'true':undefined} onClick={()=>setSection('verification')}><Users size={18}/>Verification</button>}
@@ -184,14 +184,15 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
            <div className={styles.actions}><button className={styles.primary} disabled={busy}>Save business profile</button>
            {messages.profile&&<p role="status">{messages.profile}</p>}</div>
          </form>
-         <div className={styles.subsection}><ProProfileSettings listingId={business.id}/></div>
+         <div className={styles.subsection}><BusinessBranding listingId={business.id}/></div><div className={styles.subsection}><ProProfileSettings listingId={business.id}/></div>
        </section>
        <div hidden={currentSection!=='location'}><ProLocationSettings listingId={business.id}/></div>
        {approved&&currentSection==='marketplace'&&<ProMercurSettings listingId={business.id}/>}
        {approved&&currentSection==='shopify'&&<div><ProShopifySettings listingId={business.id}/></div>}
        {approved&&currentSection==='auctions'&&<div><ProCommerceSettings listingId={business.id} area="auctions"/></div>}
        {approved&&currentSection==='trade'&&<div><ProCommerceSettings listingId={business.id} area="trade"/></div>}
-       {approved&&currentSection==='consignments'&&<div><DealerConsignments listingId={business.id}/></div>}
+       {approved&&currentSection==='want'&&<ProCommerceSettings key="want" listingId={business.id} area="want"/>}
+       
        <section className={styles.card} hidden={!approved||currentSection!=='team'}>
          <h3>Team access</h3>
          <p>Manage the Collect Again accounts that can represent this location.</p>

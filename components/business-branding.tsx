@@ -1,0 +1,16 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {getSupabase} from '@/lib/supabase';
+import type {Listing} from '@/lib/directory';
+import ProductMediaEditor,{type ProductImage} from './product-media-editor';
+import ProProfile from './pro-profile';
+import s from './my-businesses.module.css';
+export default function BusinessBranding({listingId}:{listingId:string}){
+ const [listing,L]=useState<Listing|null>(null),[header,H]=useState<ProductImage[]>([]),[logo,G]=useState<ProductImage[]>([]),[gallery,P]=useState<ProductImage[]>([]),[message,M]=useState(''),[busy,B]=useState(false),[preview,V]=useState(false);
+ useEffect(()=>{let live=true;void getSupabase().from('directory_listings').select('*,directory_locations(*),directory_photos(url,position)').eq('id',listingId).single().then(({data,error})=>{if(!live)return;if(error){M(error.message);return;}const l=data as Listing;L(l);H(l.header_image_url?[{url:l.header_image_url,proof:''}]:[]);G(l.logo_url?[{url:l.logo_url,proof:''}]:[]);P((l.directory_photos??[]).sort((a,b)=>a.position-b.position).map(x=>({url:x.url,proof:''})));});return()=>{live=false;};},[listingId]);
+ async function upload(file:Blob){const {data}=await getSupabase().auth.getSession();if(!data.session)throw Error('Sign in required');const form=new FormData();form.append('file',file,'profile.jpg');const r=await fetch(`/api/mercur/products?listingId=${encodeURIComponent(listingId)}`,{method:'POST',headers:{Authorization:`Bearer ${data.session.access_token}`},body:form});const j=await r.json();if(!r.ok)throw Error(j.error||'Upload failed');return j as ProductImage;}
+ async function save(){B(true);M('');try{const db=getSupabase();const {error}=await db.rpc('ca_business_branding',{l:listingId,h:header[0]?.url??null,g:logo[0]?.url??null});if(error)throw error;const result=await db.rpc('ca_pro_gallery',{l:listingId,photos:gallery.map(x=>x.url)});if(result.error)throw result.error;M('Branding saved.');}catch(e){M(e instanceof Error?e.message:String((e as {message?:string}).message??e));}finally{B(false);}}
+ if(!listing)return <p>{message||'Loading branding…'}</p>;
+ const draft={...listing,header_image_url:header[0]?.url??null,logo_url:logo[0]?.url??null,directory_photos:gallery.map((x,position)=>({url:x.url,position}))};
+ return <section><h3>Branding & imagery</h3><h4>Header image</h4><ProductMediaEditor images={header} onChange={x=>H(x.slice(-1))} upload={upload} disabled={busy}/><h4>Business logo</h4><ProductMediaEditor images={logo} onChange={x=>G(x.slice(-1))} upload={upload} disabled={busy}/><h4>Photo gallery</h4><ProductMediaEditor images={gallery} onChange={P} upload={upload} disabled={busy}/><div className={s.brandingActions}><button type="button" className={s.primary} disabled={busy} onClick={()=>void save()}>Save branding</button><button type="button" className={s.secondary} onClick={()=>V(!preview)}>{preview?'Hide preview':'Preview branding'}</button><a className={s.secondary} href={`https://www.collectagain.com/pros/${encodeURIComponent(listing.slug)}`} target="_blank" rel="noopener noreferrer">View live profile ↗</a></div>{message&&<p role="status">{message}</p>}{preview&&<div className={s.brandingPreview} inert><ProProfile listing={draft} events={[]} products={[]} commerce={{ebay:null,entries:[]}} auctions={null} shopConnected={false}/></div>}</section>;
+}
