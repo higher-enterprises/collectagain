@@ -1,7 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {NextRequest,NextResponse} from 'next/server';
 import {mercurFetch} from '@/lib/mercur/client';
-import {getSeller} from '@/lib/mercur/sellers';
 import {dealerConnection} from '@/lib/shopify/dealers';
 import {shopifyFetch} from '@/lib/shopify';
 import {createHash} from 'node:crypto';
@@ -38,8 +37,8 @@ async function run(req:NextRequest){
  if(listing.error)return reply({error:'Business unavailable'},403);
  const connection=await db.from('mercur_business_connections').select('seller_id,state').eq('listing_id',id).single();
  if(connection.error||connection.data.state!=='connected')return reply({error:'Activate marketplace first'},409);
- const seller=await getSeller(connection.data.seller_id);
- if(seller.external_id!==id||seller.status!=='open')return reply({error:'Seller unavailable'},403);
+ const sellerId=connection.data.seller_id;
+ if(!sellerId)return reply({error:'Seller unavailable'},403);
  const shop=await dealerConnection(id);
  if(req.method==='GET'){
  const rows=await db.from('ca_commerce_products').select('*').eq('listing_id',id).order('updated_at',{ascending:false});if(rows.error)throw rows.error;
@@ -75,9 +74,14 @@ async function run(req:NextRequest){
  const productFields={title:snapshot.title,description:snapshot.description,images:snapshot.images.nodes.map(x=>({url:x.url})),thumbnail:snapshot.images.nodes[0]?.url??null,metadata};
  if(old.data?.product_id){
  const productId=old.data.product_id;
- const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/sellers/${encodeURIComponent(seller.id)}/products?limit=100`);
+ let ownsProduct=false;
+ for(let offset=0;;offset+=50){
+ const page=await mercurFetch<{products:{id:string}[];count:number}>(`/admin/sellers/${encodeURIComponent(sellerId)}/products?limit=50&offset=${offset}`);
+ if(page.products.some(p=>p.id===productId)){ownsProduct=true;break;}
+ if(!page.products.length||offset+50>=page.count)break;
+ }
  const current=await mercurFetch<{product:{status:string;metadata?:Record<string,unknown>}}>(`/admin/products/${encodeURIComponent(productId)}?fields=id,status,metadata`);
- if(!owned.products.some(p=>p.id===productId)||current.product.metadata?.ca_listing_id!==id||current.product.metadata?.ca_source_key!==sourceKey||current.product.status!=='draft')return reply({error:'Draft ownership check failed'},409);
+ if(!ownsProduct||current.product.metadata?.ca_listing_id!==id||current.product.metadata?.ca_source_key!==sourceKey||current.product.status!=='draft')return reply({error:'Draft ownership check failed'},409);
  const before=old.data.snapshot as Product;
  if(JSON.stringify(before.variants.nodes.map(v=>[v.id,v.title,v.sku,v.selectedOptions]))!==JSON.stringify(snapshot.variants.nodes.map(v=>[v.id,v.title,v.sku,v.selectedOptions])))return reply({error:'Variant structure changed; manual reconciliation required'},409);
  await post(`/admin/products/${encodeURIComponent(productId)}`,productFields);
@@ -88,7 +92,7 @@ async function run(req:NextRequest){
  const options=new Map<string,Set<string>>();for(const v of snapshot.variants.nodes)for(const o of v.selectedOptions){if(!options.has(o.name))options.set(o.name,new Set());options.get(o.name)!.add(o.value);}
  const reserved=await db.from('ca_commerce_products').insert({listing_id:id,source_key:sourceKey,snapshot});if(reserved.error)return reply({error:'Import already started'},409);
  let result:Awaited<ReturnType<typeof post>>;
- try{result=await post('/admin/products',{...productFields,handle,external_id:handle,status:'draft',seller_ids:[seller.id],attributes:snapshot.variants.nodes.length > 1
+ try{result=await post('/admin/products',{...productFields,handle,external_id:handle,status:'draft',seller_ids:[sellerId],attributes:snapshot.variants.nodes.length > 1
           ? Array.from(options,([title,values])=>({
               title,
               type:'multi_select',
@@ -98,8 +102,6 @@ async function run(req:NextRequest){
           : [],variants:snapshot.variants.nodes.map(v=>({title:v.title,sku:v.sku||null,options:snapshot.variants.nodes.length > 1
           ? Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value]))
           : {},metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
- const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/sellers/${encodeURIComponent(seller.id)}/products?limit=100`);
- if(!owned.products.some(p=>p.id===result.product.id))return reply({error:'Seller assignment not verified; administrator must reconcile draft'},409);
  const saved=await db.from('ca_commerce_products').update({product_id:result.product.id}).eq('listing_id',id).eq('source_key',sourceKey);if(saved.error)throw saved.error;
  return reply({productId:result.product.id});
  }catch(e){console.error('Commerce draft operation',e instanceof Error?e.message.slice(0,200):'Database error');return reply({error:e instanceof ProductWriteError?e.message:'Commerce operation failed. Check server logs; do not retry unresolved creations.'},502);}

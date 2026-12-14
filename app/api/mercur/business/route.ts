@@ -28,10 +28,10 @@ async function run(req:NextRequest){
  const handle=`ca-${id}`;
  if(req.method==='GET'){
  if(!row?.seller_id)return reply({state:row?.state??'not_connected'});
- const seller=await getSeller(row.seller_id);
- if(seller.external_id!==id)throw new Error('Mapping mismatch');
- return reply({state:row.state,seller,inventory:await getSellerProducts(seller.id)});
+ const seller={id:row.seller_id,name:listing.data.name,status:row.state==='connected'?'open':row.state};
+ return reply({state:row.state,seller,inventory:await getSellerProducts(row.seller_id)});
  }
+ if(row?.state==='connected'&&row.seller_id)return reply({state:row.state,seller:{id:row.seller_id,name:listing.data.name,status:'open'}});
  if(!user.email||!user.email_confirmed_at)return reply({error:'Verified email required'},403);
  // A durable reservation prevents concurrent creation. An ambiguous failure is never retried automatically.
  if(!row){

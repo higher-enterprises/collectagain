@@ -1,6 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {NextRequest,NextResponse} from 'next/server';
-import {getSeller,getSellerProducts} from '@/lib/mercur/sellers';
+import {getSellerProducts} from '@/lib/mercur/sellers';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -17,6 +17,6 @@ export async function GET(req:NextRequest){
  const claim=await db.from('business_claims').select('status,reviewed_at,reviewed_by').eq('listing_id',id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(claim.error)return reply({},503);
  const status=claim.data?.status==='approved'&&claim.data.reviewed_at&&claim.data.reviewed_by?'approved':claim.data?.status==='pending'?'pending':claim.data?.status==='rejected'?'rejected':'unverified';
  if(status!=='approved'||rep.data.role!=='manager')return reply({status});
- try{const mapping=await db.from('mercur_business_connections').select('seller_id,state').eq('listing_id',id).maybeSingle();if(mapping.error||!mapping.data?.seller_id||mapping.data.state!=='connected')return reply({status});const seller=await getSeller(mapping.data.seller_id);if(seller.external_id!==id||seller.status!=='open')return reply({status});const inventory=await getSellerProducts(seller.id);return reply({status,marketplace:'connected',products:typeof inventory.count==='number'?inventory.count:undefined});}catch{return reply({status});}
+ try{const mapping=await db.from('mercur_business_connections').select('seller_id,state').eq('listing_id',id).maybeSingle();if(mapping.error||!mapping.data?.seller_id||mapping.data.state!=='connected')return reply({status});const inventory=await getSellerProducts(mapping.data.seller_id);return reply({status,marketplace:'connected',products:typeof inventory.count==='number'?inventory.count:undefined});}catch{return reply({status});}
  }catch{return reply({},503);}
 }
