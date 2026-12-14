@@ -88,7 +88,16 @@ async function run(req:NextRequest){
  const options=new Map<string,Set<string>>();for(const v of snapshot.variants.nodes)for(const o of v.selectedOptions){if(!options.has(o.name))options.set(o.name,new Set());options.get(o.name)!.add(o.value);}
  const reserved=await db.from('ca_commerce_products').insert({listing_id:id,source_key:sourceKey,snapshot});if(reserved.error)return reply({error:'Import already started'},409);
  let result:Awaited<ReturnType<typeof post>>;
- try{result=await post('/admin/products',{...productFields,handle,external_id:handle,status:'draft',seller_ids:[seller.id],options:Array.from(options,([title,values])=>({title,values:Array.from(values)})),variants:snapshot.variants.nodes.map(v=>({title:v.title,sku:v.sku||null,options:Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value])),metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
+ try{result=await post('/admin/products',{...productFields,handle,external_id:handle,status:'draft',seller_ids:[seller.id],attributes:snapshot.variants.nodes.length > 1
+          ? Array.from(options,([title,values])=>({
+              title,
+              type:'multi_select',
+              is_variant_axis:true,
+              values:Array.from(values)
+            }))
+          : [],variants:snapshot.variants.nodes.map(v=>({title:v.title,sku:v.sku||null,options:snapshot.variants.nodes.length > 1
+          ? Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value]))
+          : {},metadata:{ca_source_variant_id:v.id}}))});}catch(e){throw e;}
  const owned=await mercurFetch<{products:{id:string}[]}>(`/admin/products?id=${encodeURIComponent(result.product.id)}&seller_id=${encodeURIComponent(seller.id)}`);
  if(!owned.products.some(p=>p.id===result.product.id))return reply({error:'Seller assignment not verified; administrator must reconcile draft'},409);
  const saved=await db.from('ca_commerce_products').update({product_id:result.product.id}).eq('listing_id',id).eq('source_key',sourceKey);if(saved.error)throw saved.error;
