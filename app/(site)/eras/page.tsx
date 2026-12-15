@@ -1,6 +1,7 @@
 import EditorialEraScroller from '@/components/editorial-era-scroller';
 import Link from 'next/link';
-import EraCarousel from '@/components/home/era-carousel';
+import { History } from 'lucide-react';
+import header from '../auctions/auctions.module.css';
 import {decades} from '@/lib/eras';
 import {currentYear, loadGuide} from '@/lib/era-guide';
 import {decadeDescriptions} from '@/lib/era-decade-descriptions';
@@ -9,9 +10,20 @@ import grid from '@/components/era-decade-grid.module.css';
 export const metadata={title:'Collecting Through the Eras | Collect Again'};
 export const dynamic = 'force-dynamic';
 export default async function Page() {
-    const ordered = [...decades].sort((a, b) => a - b);
+    const ordered = [...decades].sort((a, b) => b - a);
     const guides = await Promise.all(ordered.map(async decade => ({ decade, guide: await loadGuide(decade) })));
-    return <main><EditorialEraScroller/><div className={s.page}><div className={grid.decadeGrid}>
+    return <main><EditorialEraScroller/><div className={s.page}><section className={header.compactHero} aria-labelledby="eras-heading">
+        <div className={header.compactCopy}>
+            <span className={header.compactEyebrow}>DISCOVER</span>
+            <h1 id="eras-heading">Collecting through the eras.</h1>
+            <p>Explore generations of collecting, culture and history.</p>
+        </div>
+        <div className={header.compactArt} aria-hidden="true">
+            <div className={header.compactOrbit} />
+            <div className={header.compactTile}><History /></div>
+            <div className={header.compactSmallTile}><History /></div>
+        </div>
+    </section><div className={grid.decadeGrid}>
     {guides.map(({ decade, guide }) => (
         <article className={grid.decadeCard} key={decade}>
             <Link href={`/era/${decade}s`}>
@@ -25,4 +37,4 @@ export default async function Page() {
             </div>
         </article>
     ))}
-</div><div className={s.rail}><EraCarousel/></div></div></main>}
+</div></div></main>}
