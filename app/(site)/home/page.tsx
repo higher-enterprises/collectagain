@@ -4,18 +4,16 @@ import HomeLatestNews from '@/components/home/home-latest-news';
 import SectionShell from '@/components/section-shell';
 import HomeRedesign from '@/components/home/home-redesign';
 import { categories } from '@/lib/catalog';
-import { readMarketplaceIndex } from '@/lib/shopify/marketplace-index';
+import type { MarketplaceProduct } from '@/lib/shopify/types';
+// import { readMarketplaceIndex } from '@/lib/shopify/marketplace-index';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [result] = await Promise.allSettled([readMarketplaceIndex()]);
-  const inventory = result.status === 'fulfilled' ? result.value : [];
-  const failed = result.status === 'rejected';
-
-  if (result.status === 'rejected') {
-    console.error('[Home marketplace index]', result.reason instanceof Error ? result.reason.message : 'Unknown error');
-  }
+  // Marketplace feed temporarily disabled for launch.
+  // const inventory = await readMarketplaceIndex();
+  const inventory: MarketplaceProduct[] = [];
+  const failed = false;
 
   return (
     <SectionShell
