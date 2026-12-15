@@ -33,7 +33,7 @@ async function getAdminToken(domain: string): Promise<string> {
     return cachedToken.token;
 }
 
-async function adminFetch<T>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
+export async function adminFetch<T>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
     const domain = process.env.SHOPIFY_STORE_DOMAIN?.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
     const version = process.env.SHOPIFY_API_VERSION?.trim() || '2026-10';
     if (!domain || !/^[a-z0-9-]+\.myshopify\.com$/i.test(domain)) {

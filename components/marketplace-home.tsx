@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { marketplaceProductUrl } from '@/lib/shopify/product-url';
 import { Search, PanelLeftClose, PanelLeftOpen, LayoutGrid, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, Heart } from 'lucide-react';
 import { categories } from '@/lib/catalog';
 import type { MarketplaceProduct } from '@/lib/shopify/types';
@@ -33,9 +34,9 @@ export default function MarketplaceHome({inventory,failed,initialEra=null}:{inve
     function card(p:Card) {
         const photo = <div className={s.photo}>{p.image?<img src={p.image} alt={p.name}/>:<span>No image available</span>}</div>;
         return <article className={s.card} key={p.id}>
-            {p.handle?<Link href={p.href??'/marketplace/'+encodeURIComponent(p.handle)}>{photo}</Link>:photo}
+            {p.handle?<Link href={marketplaceProductUrl(p)}>{photo}</Link>:photo}
             {<button className={s.heart} aria-label={'Save '+p.name} aria-pressed={saved.includes(p.id)} onClick={()=>setSaved(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}><Heart size={18} fill={saved.includes(p.id)?'currentColor':'none'}/></button>}
-            <div className={s.details}><h3>{p.handle?<Link href={p.href??'/marketplace/'+encodeURIComponent(p.handle)}>{p.name}</Link>:p.name}</h3><p>{[p.category,p.subcategory,p.year].filter(Boolean).join(' · ')}</p>{p.seller&&<small>Sold by {p.sellerHref?<Link href={p.sellerHref}>{p.seller}</Link>:p.seller}</small>}<strong>{new Intl.NumberFormat('en-US',{style:'currency',currency:p.currency}).format(p.price)}</strong>{p.available===false&&<small>Sold out</small>}</div>
+            <div className={s.details}><h3>{p.handle?<Link href={marketplaceProductUrl(p)}>{p.name}</Link>:p.name}</h3><p>{[p.category,p.subcategory,p.year].filter(Boolean).join(' · ')}</p>{p.seller&&<small>Sold by {p.sellerHref?<Link href={p.sellerHref}>{p.seller}</Link>:p.seller}</small>}<strong>{new Intl.NumberFormat('en-US',{style:'currency',currency:p.currency}).format(p.price)}</strong>{p.available===false&&<small>Sold out</small>}</div>
         </article>;
     }
     function row(title:string,items:Card[],key:string){return <section className={s.section} key={key}><div className={s.heading}><h2>{title}</h2><button onClick={()=>setGroup(key)}>See all →</button></div><div className={s.productRail}>{items.slice(0,12).map(card)}</div></section>;}

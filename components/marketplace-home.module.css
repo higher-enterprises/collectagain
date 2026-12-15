@@ -104,7 +104,7 @@
 .productRail {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 56px) / 5);
+    grid-auto-columns: calc((100% - 126px) / 10);
     gap: var(--gap);
     overflow-x: auto;
     scroll-snap-type: x proximity;
@@ -141,10 +141,10 @@
     object-fit: contain;
 }
 .details {
-    padding: 12px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
 }
 .details h3 {
     font-size: 14px;
@@ -211,15 +211,15 @@
 }
 .grid {
     display: grid;
-    grid-template-columns: repeat(5,minmax(0,1fr));
+    grid-template-columns: repeat(10,minmax(0,1fr));
     gap: var(--gap);
 }
 @media (max-width: 1000px) {
     .grid {
-        grid-template-columns: repeat(3,minmax(0,1fr));
+        grid-template-columns: repeat(6,minmax(0,1fr));
     }
     .productRail {
-        grid-auto-columns: calc((100% - 28px) / 3);
+        grid-auto-columns: calc((100% - 70px) / 6);
     }
     .ad > div {
         max-width: 75%;
