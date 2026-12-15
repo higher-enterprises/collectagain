@@ -8,7 +8,7 @@ import HeaderAccount from './header-account';
 import ChatUnread from './chat-unread';
 import NotificationUnread from './notification-unread';
 const links = [
-    { name: 'Discover', url: '/', Icon: Compass },
+    { name: 'Discover', url: '/eras', Icon: Compass },
     { name: 'Community', url: '/community', Icon: UsersRound },
     { name: 'Tradespace', url: '/tradespace', Icon: ArrowLeftRight },
     { name: 'Marketplace', url: '/marketplace', Icon: Store },
@@ -54,7 +54,7 @@ export default function Header({ membership = 'visitor' }: { membership?: import
             {theme?.background && art.width > 0 && <img key={theme.background} className={styles.background} style={{ left: art.left, width: art.width }} src={theme.background} alt="" aria-hidden="true"/>}
             <nav ref={nav} className="primary-nav" aria-label="Primary navigation">
                 {links.map(({ name, url, Icon }) => {
-                const active = url === '/' ? (path === '/' || path.startsWith('/era/')) : path === url || path.startsWith(url + '/');
+                const active = url === '/eras' ? (path === '/eras' || path.startsWith('/era/')) : path === url || path.startsWith(url + '/');
                 return <Link key={url} href={url} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} style={name === 'Messages' ? { position: 'relative' } : undefined}>
                     <Icon size={23} strokeWidth={1.7}/>
                     {name === 'Messages' && <ChatUnread />}

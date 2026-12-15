@@ -29,7 +29,7 @@ const config: NextConfig = {
             { source: '/calendar', destination: '/community/calendar', permanent: true },
             { source: '/trademats/:path*', destination: '/tradespace/:path*', permanent: true },
             { source: '/collections', destination: '/', permanent: true },
-            { source: '/discover', destination: '/', permanent: true },
+            { source: '/discover', destination: '/eras', permanent: true },
         ];
     },
 };
