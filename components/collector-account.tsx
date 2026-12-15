@@ -174,7 +174,7 @@ export default function CollectorAccount() {
                     <h3>
                         {c.name}
                     </h3>
-                    <span className={styles.visibility}>{c.is_public ? 'Public' : 'Private'}</span>
+                    <span className={styles.visibility}>{c.is_public ? 'Public' : '🔒 Private'}</span>
                     <div className={styles.cardActions}>
                     <button className="outline" onClick={() => void open(c)}>Manage items</button>
                     <button className="outline" disabled={busy} onClick={() => void action(async () => { const { error } = await db.from('collections').update({ is_public: !c.is_public }).eq('id', c.id).eq('owner_id', profile.id); if (error)
