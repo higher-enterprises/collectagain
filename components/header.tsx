@@ -8,7 +8,6 @@ import HeaderAccount from './header-account';
 import ChatUnread from './chat-unread';
 import NotificationUnread from './notification-unread';
 const links = [
-    { name: 'Discover', url: '/eras', Icon: Compass },
     { name: 'Community', url: '/community', Icon: UsersRound },
     { name: 'Tradespace', url: '/tradespace', Icon: ArrowLeftRight },
     { name: 'Marketplace', url: '/marketplace', Icon: Store },
