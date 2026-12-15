@@ -21,7 +21,7 @@ export default async function ComingSoon({params}:{params:Promise<{section:strin
 <p>{item.description}</p>
 <p className={s.note}>In the meantime, there’s plenty to discover.</p>
 <div className={s.actions}>
-<Link className={s.primary} href="/">Explore Collect Again <ArrowRight size={16}/>
+<Link className={s.primary} href="/home">Explore Collect Again <ArrowRight size={16}/>
 </Link>
 </div>
 </div>

@@ -39,7 +39,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
 }) {
     const path = usePathname();
     const router = useRouter();
-    const showCategoryIcons = path === '/' || path === '/marketplace';
+    const showCategoryIcons = path === '/home' || path === '/marketplace';
     const { query, setQuery, category, setCategory, subcategory, setSubcategory, decade, setDecade, year, setYear, reset } = useSectionFilterState();
     const [open, setOpen] = useState(false);
     const [collapsed,setCollapsed] = useState(false);
@@ -51,15 +51,15 @@ export default function SectionShell({ title, options, placeholder, eras = false
     const latestDecade = Math.floor(currentYear / 10) * 10;
     const earliestDecade = 1800;
     return <Filters.Provider value={{ query, category, subcategory, decade, year, reset }}>
-        <div className={"shell section-shell"+(compactNav?" ca-compact-nav"+(collapsed?" ca-nav-collapsed":""):"")} style={path === '/' ? { gridTemplateColumns: 'minmax(0, 1fr)' } : undefined}>
-            {path !== '/' && <aside className={open ? 'open' : ''}>
+        <div className={"shell section-shell"+(compactNav?" ca-compact-nav"+(collapsed?" ca-nav-collapsed":""):"")} style={path === '/home' ? { gridTemplateColumns: 'minmax(0, 1fr)' } : undefined}>
+            {path !== '/home' && <aside className={open ? 'open' : ''}>
                 <div className="aside-title">
                     {(!compactNav || !collapsed) && title}{compactNav && <button type="button" onClick={toggleNav} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed}>{collapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>}
                 </div>
                 {navigation.map(n => {const NavIcon=navIcons[n.label]??LayoutGrid;return <Link key={n.href} href={n.href} className={'category ' + (path === n.href ? 'chosen' : '')} aria-current={path === n.href ? 'page' : undefined} title={compactNav?n.label:undefined} aria-label={n.label}>
                     {compactNav && <NavIcon size={19} strokeWidth={1.75}/>} {(!compactNav||!collapsed)&&<span>{n.label}</span>}
                 </Link>})}
-                {options.length > 0 && path !== '/' && ['All', ...options].map(c => {
+                {options.length > 0 && path !== '/home' && ['All', ...options].map(c => {
                 const CategoryIcon = categoryIcons[c] ?? Package;
                 return (<div key={c}>
                         <button key={c} className={'category ' + (category === c ? 'chosen' : '')} onClick={() => { setCategory(c); setSubcategory(''); }} aria-pressed={category === c}>
@@ -70,7 +70,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
                         </div>);
             })}
             </aside>}
-            <main style={path === '/' ? { gridColumn: '1 / -1', width: '100%', minWidth: 0, marginLeft: 0 } : undefined}>
+            <main style={path === '/home' ? { gridColumn: '1 / -1', width: '100%', minWidth: 0, marginLeft: 0 } : undefined}>
                 {eras && <>
                     <div className={path === "/" ? "era ca-home-era" : "era"}>
                         <button className="round" aria-label="Scroll left" onClick={() => rail.current?.scrollBy({ left: -400, behavior: 'smooth' })}>
@@ -78,7 +78,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
                         </button>
                         <div className="decades" ref={rail}>
                             <button className={decade === null ? 'selected' : ''} onClick={() => { setDecade(null); setYear(null); }}>All eras</button>
-                            {Array.from({ length: (latestDecade - earliestDecade) / 10 + 1 }, (_, i) => latestDecade - i * 10).map(d => <button key={d} className={decade === d ? 'selected' : ''} onClick={() => { if (path === '/')
+                            {Array.from({ length: (latestDecade - earliestDecade) / 10 + 1 }, (_, i) => latestDecade - i * 10).map(d => <button key={d} className={decade === d ? 'selected' : ''} onClick={() => { if (path === '/home')
                 router.push(`/era/${d}s`);
             else {
                 setDecade(d);
@@ -100,7 +100,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
                     </div>}
                 </>}
                 <div className={homeFooter ? "interior-search ca-home-search" : "interior-search"}>
-                    {path !== '/' && <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label="Toggle filters">
+                    {path !== '/home' && <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label="Toggle filters">
                         <SlidersHorizontal />
                     </button>}
                     <div className="search">

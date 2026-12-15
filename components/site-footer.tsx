@@ -43,7 +43,7 @@ export default function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div>
-        <Link className="logo" href="/">
+        <Link className="logo" href="/home">
           collect
           <br />
           again<span>.</span>

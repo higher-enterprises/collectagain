@@ -28,7 +28,7 @@ const config: NextConfig = {
             { source: '/social', destination: '/community', permanent: true },
             { source: '/calendar', destination: '/community/calendar', permanent: true },
             { source: '/trademats/:path*', destination: '/tradespace/:path*', permanent: true },
-            { source: '/collections', destination: '/', permanent: true },
+            { source: '/collections', destination: '/home', permanent: true },
             { source: '/discover', destination: '/eras', permanent: true },
         ];
     },

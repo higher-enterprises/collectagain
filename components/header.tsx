@@ -50,7 +50,7 @@ export default function Header({ membership = 'visitor' }: { membership?: import
     }, [theme?.collage, theme?.background]);
     return <header className="global-header">
         <div className="header-inner" ref={inner} style={theme ? { position: 'relative' } : undefined}>
-            <Link ref={logo} className={`logo${theme?.collage ? ` ${styles.decoratedLogo}` : ''}`} href="/" aria-label="Collect Again home">{theme?.collage && <img className={styles.collage} src={theme.collage} alt="" aria-hidden="true" onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement?.classList.remove(styles.decoratedLogo); }}/>}collect<br />again<span>.</span></Link>
+            <Link ref={logo} className={`logo${theme?.collage ? ` ${styles.decoratedLogo}` : ''}`} href="/home" aria-label="Collect Again home">{theme?.collage && <img className={styles.collage} src={theme.collage} alt="" aria-hidden="true" onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement?.classList.remove(styles.decoratedLogo); }}/>}collect<br />again<span>.</span></Link>
             {theme?.background && art.width > 0 && <img key={theme.background} className={styles.background} style={{ left: art.left, width: art.width }} src={theme.background} alt="" aria-hidden="true"/>}
             <nav ref={nav} className="primary-nav" aria-label="Primary navigation">
                 {links.map(({ name, url, Icon }) => {

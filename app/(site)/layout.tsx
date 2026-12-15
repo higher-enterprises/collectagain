@@ -47,6 +47,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     useEffect(() => {
         if (!memberPreview && membership === 'visitor' && level !== 'public') router.replace((businessDashboard ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
     }, [membership, level, path, router, memberPreview]);
+    if (path === "/") return <>{children}</>;
     if (businessVerify) return <>{children}</>;
     if (businessDashboard) {
         if (membership === null) return <main aria-busy="true">Loading Business Center…</main>;

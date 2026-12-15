@@ -1,7 +1,7 @@
 export type AccessLevel = 'public' | 'registered' | 'member' | 'disabled';
 export type Membership = 'visitor' | 'registered' | 'member' | 'admin';
 export function routeAccess(path: string): AccessLevel {
-    if (path === '/' || path === '/discover' || path === '/eras' || path.startsWith('/era/')) return 'public';
+    if (path === '/' || path === '/home' || path === '/discover' || path === '/eras' || path.startsWith('/era/')) return 'public';
     if (path.startsWith('/business/verify')) return 'public';
     if (path.startsWith('/pros/my-businesses')) return 'registered';
     if (path === '/my-account' || path.startsWith('/my-account/') || path === '/my-businesses') return 'registered';
