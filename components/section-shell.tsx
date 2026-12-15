@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { Search, ChevronLeft, ChevronRight, SlidersHorizontal, LayoutGrid, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, type LucideIcon, } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Users, UsersRound, MessagesSquare, Calendar, Mail, House, PanelLeftClose, PanelLeftOpen, ArrowLeftRight, Heart, History, Search, ChevronLeft, ChevronRight, SlidersHorizontal, LayoutGrid, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, type LucideIcon, } from 'lucide-react';
 import { useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -24,7 +24,7 @@ const categoryIcons: Record<string, LucideIcon> = {
 };
 export { Filters, useFilters } from './section-filters';
 import { Filters, useSectionFilterState } from './section-filters';
-export default function SectionShell({ title, options, placeholder, eras = false, navigation = [], homeFooter = false, children }: {
+export default function SectionShell({ title, options, placeholder, eras = false, navigation = [], homeFooter = false, compactNav = false, children }: {
     title: string;
     options: string[];
     placeholder: string;
@@ -34,6 +34,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
         href: string;
     }[];
     homeFooter?: boolean;
+    compactNav?: boolean;
     children: React.ReactNode;
 }) {
     const path = usePathname();
@@ -41,19 +42,23 @@ export default function SectionShell({ title, options, placeholder, eras = false
     const showCategoryIcons = path === '/' || path === '/marketplace';
     const { query, setQuery, category, setCategory, subcategory, setSubcategory, decade, setDecade, year, setYear, reset } = useSectionFilterState();
     const [open, setOpen] = useState(false);
+    const [collapsed,setCollapsed] = useState(false);
+    useEffect(()=>{if(compactNav)try{setCollapsed(localStorage.getItem('ca-nav-'+title)==='collapsed')}catch{}},[compactNav,title]);
+    const toggleNav=()=>{const next=!collapsed;setCollapsed(next);try{localStorage.setItem('ca-nav-'+title,next?'collapsed':'expanded')}catch{}};
+    const navIcons:Record<string,LucideIcon>={'The Gathering':House,Collectors:Users,Clubs:UsersRound,Discussions:MessagesSquare,Calendar,Messages:Mail,'Trade Exchange':ArrowLeftRight,'Trade Offers':Mail,'Trade History':History,'Want Lists':Heart};
     const rail = useRef<HTMLDivElement>(null);
     const currentYear = new Date().getFullYear();
     const latestDecade = Math.floor(currentYear / 10) * 10;
     const earliestDecade = 1800;
     return <Filters.Provider value={{ query, category, subcategory, decade, year, reset }}>
-        <div className="shell section-shell" style={path === '/' ? { gridTemplateColumns: 'minmax(0, 1fr)' } : undefined}>
+        <div className={"shell section-shell"+(compactNav?" ca-compact-nav"+(collapsed?" ca-nav-collapsed":""):"")} style={path === '/' ? { gridTemplateColumns: 'minmax(0, 1fr)' } : undefined}>
             {path !== '/' && <aside className={open ? 'open' : ''}>
                 <div className="aside-title">
-                    {title}
+                    {(!compactNav || !collapsed) && title}{compactNav && <button type="button" onClick={toggleNav} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed}>{collapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>}
                 </div>
-                {navigation.map(n => <Link key={n.href} href={n.href} className={'category ' + (path === n.href ? 'chosen' : '')} aria-current={path === n.href ? 'page' : undefined}>
-                    {n.label}
-                </Link>)}
+                {navigation.map(n => {const NavIcon=navIcons[n.label]??LayoutGrid;return <Link key={n.href} href={n.href} className={'category ' + (path === n.href ? 'chosen' : '')} aria-current={path === n.href ? 'page' : undefined} title={compactNav?n.label:undefined} aria-label={n.label}>
+                    {compactNav && <NavIcon size={19} strokeWidth={1.75}/>} {(!compactNav||!collapsed)&&<span>{n.label}</span>}
+                </Link>})}
                 {options.length > 0 && path !== '/' && ['All', ...options].map(c => {
                 const CategoryIcon = categoryIcons[c] ?? Package;
                 return (<div key={c}>

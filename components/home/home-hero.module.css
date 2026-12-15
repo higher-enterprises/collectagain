@@ -11,7 +11,7 @@
 .hero .cta:hover{background:#a84608;}.hero .cta:focus-visible{outline:2px solid #a84608;outline-offset:3px;}
 @media(max-width:760px){.hero{display:flex;flex-direction:column;align-items:stretch;}.artwork img{width:100%;height:auto;}.copy{padding:20px 24px 26px;}.copy h1{font-size:clamp(30px,7.5cqw,54px);white-space:normal;}.copy p{font-size:17px;}}
 
-@media(min-width:761px){.hero{aspect-ratio:3.75/1}.artwork{height:100%;min-height:0}.artwork img{height:100%;object-fit:cover;object-position:center top}}
+@media(min-width:761px){.hero{aspect-ratio:3/1}.artwork{height:100%;min-height:0}.artwork img{height:100%;object-fit:cover;object-position:center top}}
 
 /* Mute artwork only; text and CTA retain their colors. */
 .artwork img, img.artwork { filter: saturate(.55) contrast(.92) sepia(.12); }

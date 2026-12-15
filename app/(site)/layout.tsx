@@ -59,9 +59,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         return <><Header membership={membership ?? 'visitor'}/><div className="site-frame">
             <div inert aria-hidden="true"><PreviewLayout><section className="landing">
                 <span className="eyebrow">{title.toUpperCase()}</span>
-                <h2>{community ? 'Activity Feed' : 'Browse Trademats'}</h2>
+                <h2>{community ? 'The Gathering' : 'Browse Trademats'}</h2>
                 <p>{community ? 'Connect with collectors, share your finds and discover what others are collecting.' : 'Discover collections, find potential trades and connect with fellow collectors.'}</p>
-                <div className="features">{(community ? ['Collectors','Clubs','Discussions','Calendar'] : ['My Trademats','Want Lists','Trade Exchange','Trade Offers']).map(label => <div className="feature" key={label}><strong>{label}</strong></div>)}</div>
+                {community ? <div className="feature"><strong>Collector conversations</strong><p>Share your latest finds and connect with fellow collectors.</p></div> : <><div className="ca-mat-filters"><input placeholder="Search Trademats"/><select><option>All categories</option></select></div><div className="ca-mat-grid"><div className="mat-card">Explore collector Trademats</div></div></>}
             </section></PreviewLayout></div>
             <BetaMemberSheet title={title} path={path}/>
 
