@@ -56,10 +56,7 @@ export function DirectoryHome(){
      </div>
    </section>
    <div className={s.content}>
-     <div className={s.heading}>
-       <h2>Explore Pros</h2>
-
-     </div>
+     
      {groups.map(group=><section key={group.name} className={s.categoryGroup} aria-label={group.name}>
        <h3>{group.name}</h3>
        <div className={`${s.tiles} ${s.categoryTiles}`}>
