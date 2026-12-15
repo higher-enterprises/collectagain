@@ -2,7 +2,7 @@ import { shopifyFetch } from '../shopify';
 import { categories } from '../catalog';
 import type { MarketplaceProduct } from './types';
 
-const keys = ['category', 'subcategory', 'year', 'decade', 'era', 'brand', 'manufacturer', 'franchise', 'series', 'set', 'edition', 'item_type', 'condition', 'sport'];
+const keys = ['category', 'subcategory', 'year', 'decade', 'era', 'brand', 'manufacturer', 'franchise', 'series', 'set', 'edition', 'item_type', 'condition', 'sport', 'player', 'team', 'grading_company', 'grade', 'game', 'rarity', 'card_number', 'publisher', 'issue', 'character', 'country', 'denomination', 'mint', 'platform', 'genre', 'scale', 'artist', 'label', 'format', 'catalog_number'];
 const query = `query MarketplaceProducts($after: String, $identifiers: [HasMetafieldsIdentifier!]!) {
     products(first: 100, after: $after) {
         pageInfo { hasNextPage endCursor }
@@ -33,7 +33,7 @@ export async function getMarketplaceProducts(signal?: AbortSignal): Promise<Mark
             const category = categories.find(c => c.toLowerCase() === (metadata.category || p.productType).trim().toLowerCase()) ?? 'Uncategorized';
             const year = /^\d{1,4}$/.test(metadata.year ?? '') ? Number(metadata.year) : null;
             const decade = year !== null ? Math.floor(year / 10) * 10 : /^\d{3,4}s?$/.test(metadata.decade ?? metadata.era ?? '') ? parseInt(metadata.decade ?? metadata.era, 10) : null;
-            products.push({ id: p.id, handle: p.handle, name: p.title, category, year, decade,
+            products.push({ metadata, subcategory: metadata.subcategory || metadata.sport || metadata.game || undefined, id: p.id, handle: p.handle, name: p.title, category, year, decade,
                 price: Number(p.priceRange.minVariantPrice.amount), currency: p.priceRange.minVariantPrice.currencyCode,
                 image: p.featuredImage?.url ?? null, available: p.availableForSale,
                 searchText: [p.title, p.productType, p.vendor, ...p.tags, ...Object.values(metadata)].join(' ').toLowerCase(),

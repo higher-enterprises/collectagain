@@ -1,69 +1,52 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, ChevronLeft, ChevronRight, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, Heart } from 'lucide-react';
+import { Search, PanelLeftClose, PanelLeftOpen, LayoutGrid, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, Heart } from 'lucide-react';
 import { categories } from '@/lib/catalog';
 import type { MarketplaceProduct } from '@/lib/shopify/types';
 import s from './marketplace-home.module.css';
 const icons = [Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package];
-const assets = '/images/marketplace-home/';
-const examples = [
-    ['boba','Star Wars Boba Fett','Vintage action figure',225],
-    ['gameboy','Nintendo Game Boy','Original handheld console',189],
-    ['coin','Walking Liberty Half Dollar','Historic American coin',625],
-    ['mantle','1952 Topps Mickey Mantle','Classic baseball card',7500],
-    ['comic','Amazing Spider-Man #1','Historic comic book issue',3250],
-    ['lego','LEGO Millennium Falcon','Collectible building set',549],
-    ['watch','Rolex Submariner','Classic collectible watch',8900],
-    ['record','The Beatles – Abbey Road','Classic vinyl album',175],
-    ['shoe','Air Jordan 1 Retro','Iconic sneaker design',1495],
-    ['charizard','Charizard Base Set','Classic trading card',3400],
-    ['camera','Nikon FM2','Vintage film camera',450],
-    ['heman','Masters of the Universe','Vintage action figure',275],
-    ['guitar','Gibson Les Paul','Collectible guitar',4750],
-    ['robot','Optimus Prime','Classic Transformers figure',375],
-    ['pink','Pink Floyd – Dark Side of the Moon','Classic vinyl album',550],
-    ['xmen','X-Men #1','Collectible comic issue',2100],
-] as const;
-type Card = {id:string; name:string; description:string; image:string|null; price:number; currency:string; href?:string;seller?:string;sellerHref?:string;handle?:string; demo?:boolean; available?:boolean};
-const samples: Card[] = examples.map(([id,name,description,price]) => ({id,name,description,price,currency:'USD',image:assets+id+'.webp',demo:true}));
-export default function MarketplaceHome({inventory,failed,initialEra=null}:{inventory:MarketplaceProduct[];failed:boolean;initialEra?:number|null}) {
-    const [query,setQuery] = useState('');
-    const [category,setCategory] = useState('All');
-    const [decade,setDecade] = useState<number|null>(initialEra);
-    const [year,setYear] = useState<number|null>(null);
-    const [showAll,setShowAll] = useState(false);
-    const [saved,setSaved] = useState<string[]>([]);
-    const rail = useRef<HTMLDivElement>(null);
-    const eras = useRef<HTMLDivElement>(null);
-    const results = useRef<HTMLElement>(null);
-    const filtered = inventory.filter(p => (category==='All'||p.category===category) && p.searchText.toLowerCase().includes(query.trim().toLowerCase()) && (year!==null?p.year===year:decade===null||p.decade===decade));
-    const live:Card[] = filtered.map(p=>({...p,description:[p.category,p.year].filter(Boolean).join(' · ')}));
-    const filtering = !!query.trim()||category!=='All'||decade!==null||showAll;
-    const reset = () => {setQuery('');setCategory('All');setDecade(null);setYear(null);setShowAll(false);};
-    const browse = () => {setShowAll(true);setTimeout(()=>results.current?.scrollIntoView({behavior:'smooth',block:'start'}),0);};
+import { getSupabase } from '@/lib/supabase';
+const fields: Record<string,string[]> = {
+    'Sports Cards':['sport','player','team','year','brand','set','grading_company','grade'],
+    'Trading Cards':['game','set','rarity','card_number','condition'],
+    'Comics':['publisher','series','issue','character','year','grade'],
+    'Coins & Currency':['country','denomination','mint','year','grade'],
+    'Video Games':['platform','publisher','genre','year','condition'],
+    'Toys & Figures':['manufacturer','franchise','character','series','scale'],
+    'Vinyl & Music':['artist','label','genre','format','edition'],
+    'Stamps':['country','denomination','year','catalog_number'],
+};
+type Card = MarketplaceProduct;
+const value = (p:Card,k:string) => k==='year' ? String(p.year??'') : k==='subcategory' ? p.subcategory??'' : p.metadata?.[k]??'';
+export default function MarketplaceHome({inventory,failed,initialEra=null}:{inventory:Card[];failed:boolean;initialEra?:number|null}) {
+    const [query,setQuery]=useState(''),[category,setCategory]=useState('All'),[filters,setFilters]=useState<Record<string,string>>({}),[group,setGroup]=useState(''),[collapsed,setCollapsed]=useState(false),[saved,setSaved]=useState<string[]>([]),[interests,setInterests]=useState<string[]>([]),[decade,setDecade]=useState(initialEra);
+    useEffect(()=>{void (async()=>{try{const db=getSupabase();const {data:{user}}=await db.auth.getUser();if(!user)return;const {data:pref}=await db.from('ca_marketplace_preferences').select('recommendations').eq('user_id',user.id).maybeSingle();if(!pref?.recommendations)return;const {data:profile}=await db.from('profiles').select('interests').eq('id',user.id).single();const {data:collections}=await db.from('collections').select('id').eq('owner_id',user.id);const ids=(collections??[]).map(c=>c.id);const items=ids.length?await db.from('collection_items').select('category,manufacturer').in('collection_id',ids).limit(500):null;setInterests([...new Set<string>([...(profile?.interests??[]),...(items?.data??[]).flatMap(i=>[i.category,i.manufacturer]).filter((x):x is string=>!!x)])]);}catch{}})();},[]);
+    const base=inventory.filter(p=>(category==='All'||p.category===category)&&(decade===null||p.decade===decade));
+    const keys=category==='All'?['year','condition']:['subcategory',...(fields[category]??['brand','manufacturer','year','condition'])];
+    const filtered=base.filter(p=>p.searchText.toLowerCase().includes(query.trim().toLowerCase())&&Object.entries(filters).every(([k,v])=>!v||value(p,k)===v));
+    const groupKey=(p:Card)=>category==='All'?p.category:p.subcategory||'Other '+category;
+    const groups=Array.from(new Set(filtered.map(groupKey)));
+    const recommended=filtered.map(p=>({p,score:interests.filter(i=>i.trim()&&p.searchText.toLowerCase().includes(i.toLowerCase())).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,12).map(x=>x.p);
+    function selectCategory(c:string){setCategory(c);setFilters({});setGroup('');setDecade(null);}
+    function reset(){setQuery('');setFilters({});setGroup('');setDecade(null);}
     function card(p:Card) {
         const photo = <div className={s.photo}>{p.image?<img src={p.image} alt={p.name}/>:<span>No image available</span>}</div>;
         return <article className={s.card} key={p.id}>
-            {p.handle&&!p.demo?<Link href={p.href??'/marketplace/'+encodeURIComponent(p.handle)}>{photo}</Link>:photo}
-            {!p.demo&&<button className={s.heart} aria-label={'Save '+p.name} aria-pressed={saved.includes(p.id)} onClick={()=>setSaved(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}><Heart size={18} fill={saved.includes(p.id)?'currentColor':'none'}/></button>}
-            <div className={s.details}><h3>{p.handle&&!p.demo?<Link href={p.href??'/marketplace/'+encodeURIComponent(p.handle)}>{p.name}</Link>:p.name}</h3><p>{p.description}</p>{p.seller&&<small>Sold by {p.sellerHref?<Link href={p.sellerHref}>{p.seller}</Link>:p.seller}</small>}<strong>{new Intl.NumberFormat('en-US',{style:'currency',currency:p.currency}).format(p.price)}</strong>{p.demo&&<small>Design preview · not for sale</small>}{p.available===false&&<small>Sold out</small>}</div>
+            {p.handle?<Link href={p.href??'/marketplace/'+encodeURIComponent(p.handle)}>{photo}</Link>:photo}
+            {<button className={s.heart} aria-label={'Save '+p.name} aria-pressed={saved.includes(p.id)} onClick={()=>setSaved(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}><Heart size={18} fill={saved.includes(p.id)?'currentColor':'none'}/></button>}
+            <div className={s.details}><h3>{p.handle?<Link href={p.href??'/marketplace/'+encodeURIComponent(p.handle)}>{p.name}</Link>:p.name}</h3><p>{[p.category,p.subcategory,p.year].filter(Boolean).join(' · ')}</p>{p.seller&&<small>Sold by {p.sellerHref?<Link href={p.sellerHref}>{p.seller}</Link>:p.seller}</small>}<strong>{new Intl.NumberFormat('en-US',{style:'currency',currency:p.currency}).format(p.price)}</strong>{p.available===false&&<small>Sold out</small>}</div>
         </article>;
     }
+    function row(title:string,items:Card[],key:string){return <section className={s.section} key={key}><div className={s.heading}><h2>{title}</h2><button onClick={()=>setGroup(key)}>See all →</button></div><div className={s.productRail}>{items.slice(0,12).map(card)}</div></section>;}
+    const banner=<section className={s.ad}><div><h2>{category==='All'?'Consign your collectibles':`Consign your ${category.toLowerCase()}`}</h2><p>Let Collect Again help you find the next home for your collection.</p><Link className={s.cta} href={'/my-collection?consign=1&category='+encodeURIComponent(category)}>Explore consignment →</Link></div></section>;
     return <main className={s.home}>
-        <div className={s.era}><button className={s.arrow} aria-label="Earlier eras" onClick={()=>eras.current?.scrollBy({left:-400,behavior:'smooth'})}><ChevronLeft/></button><div className={s.eraRail} ref={eras}><button className={decade===null?s.active:''} onClick={()=>{setDecade(null);setYear(null);}}>All eras</button>{Array.from({length:Math.floor(new Date().getFullYear()/10)-179},(_,i)=>Math.floor(new Date().getFullYear()/10)*10-i*10).map(d=><button key={d} className={decade===d?s.active:''} onClick={()=>{setDecade(d);setYear(null);}}><b>{d}s</b><small>{d}–{Math.min(d+9,2026)}</small></button>)}</div><button className={s.arrow} aria-label="More eras" onClick={()=>eras.current?.scrollBy({left:400,behavior:'smooth'})}><ChevronRight/></button></div>
-        {decade!==null&&<div className={s.yearRail}><button onClick={()=>setYear(null)} className={year===null?s.active:''}>Entire decade</button>{Array.from({length:Math.min(10,2027-decade)},(_,i)=>decade+i).map(y=><button key={y} className={year===y?s.active:''} onClick={()=>setYear(y)}>{y}</button>)}</div>}
-        <div className={s.search}><Search size={20}/><input aria-label="Search merchandise" placeholder="Search merchandise..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
-        <section className={s.hero}><div><h1>{category==='All'?'Find your next great collectible.':`Explore ${category}.`}</h1><p>A marketplace for collectors, by collectors. Discover collectibles across every category and era.</p><button className={s.cta} onClick={browse}>Shop the Marketplace →</button></div></section>
-        <div className={s.categoryScroller}><button className={s.arrow} aria-label="Previous categories" onClick={()=>rail.current?.scrollBy({left:-rail.current.clientWidth,behavior:'smooth'})}><ChevronLeft/></button><div className={s.categoryRail} ref={rail}>{categories.map((c,i)=>{const Icon=icons[i]??Package;return <button key={c} aria-pressed={category===c} className={category===c?s.categorySelected:''} onClick={()=>{setCategory(category===c?'All':c);setShowAll(false);}}><Icon size={64} strokeWidth={1.35}/><b>{c}</b></button>;})}</div><button className={s.arrow} aria-label="Next categories" onClick={()=>rail.current?.scrollBy({left:rail.current.clientWidth,behavior:'smooth'})}><ChevronRight/></button></div>
-        <section ref={results} className={s.section}>
-            {filtering?<><div className={s.heading}><h2>{category==='All'?'Marketplace results':category}</h2><button onClick={reset}>Clear filters</button></div><div className={s.grid}>{live.map(card)}</div>{!live.length&&<p>{failed?'Marketplace inventory is temporarily unavailable.':'No matching collectibles.'}</p>}</>:null}
-        </section>
-        {!filtering&&<><section className={s.ad}><div><h2>Turn your collection into opportunity.</h2><p>Connect with a community of passionate collectors.</p><Link className={s.cta} href="/my-collection">My collection →</Link></div></section>
-        <section className={s.section}><h2>Featured Brands to Shop</h2><div className={s.brands}>{['Topps','PSA','NIKE','Funko','LEGO'].map(b=><button key={b} onClick={()=>setQuery(b)} aria-label={"Shop "+b}><img src={assets+"brand-"+b+".webp"} alt={b}/></button>)}</div></section>
-        <section className={s.section}><div className={s.heading}><div><h2>Newly Listed Collectibles</h2><p>Explore the Marketplace inventory.</p></div><button onClick={browse}>See more →</button></div><div className={s.grid}>{live.slice(0,6).map(card)}</div>{failed&&<p>Live inventory temporarily unavailable.</p>}</section>
-        <section className={s.section}><div className={s.heading}><div><h2>Collector Favorites</h2><p>More from Collect Again.</p></div><button onClick={browse}>See more →</button></div><div className={s.grid}>{live.slice(6,12).map(card)}</div></section>
-        <section className={s.bottom}><h2>connect. collect. rediscover.</h2><p>Find your next collectible and connect with the community.</p><Link href="/community">Explore the community →</Link></section></>}
-        
+        <aside className={s.sidebar} data-collapsed={collapsed}><button className={s.sidebarToggle} onClick={()=>setCollapsed(v=>!v)} aria-label={collapsed?'Expand categories':'Collapse categories'} aria-expanded={!collapsed}>{collapsed?<PanelLeftOpen size={20}/>:<PanelLeftClose size={20}/>} {!collapsed&&<b>Categories</b>}</button>{['All',...categories].map((c,i)=>{const Icon=i===0?LayoutGrid:icons[i-1]??Package;return <button key={c} title={c} aria-label={c} aria-pressed={category===c} onClick={()=>selectCategory(c)}><Icon size={21} strokeWidth={1.75}/>{!collapsed&&<span>{c}</span>}</button>;})}</aside>
+        <div className={s.content}>
+            <div className={s.toolbar}>{keys.map(k=>{const options=Array.from(new Set(base.map(p=>value(p,k)).filter(Boolean))).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));return options.length?<select key={k} aria-label={k.replaceAll('_',' ')} value={filters[k]??''} onChange={e=>{setFilters(v=>({...v,[k]:e.target.value}));setGroup('');}}><option value="">{k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase())}</option>{options.map(v=><option key={v}>{v}</option>)}</select>:null;})}<div className={s.search}><Search size={20}/><input aria-label="Search merchandise" placeholder="Search merchandise..." value={query} onChange={e=>{setQuery(e.target.value);setGroup('');}}/></div></div>
+            <div className={s.heading}><h2>{category==='All'?'Marketplace':category}{decade!==null?` · ${decade}s`:''}</h2>{(query||group||decade!==null||Object.values(filters).some(Boolean))&&<button onClick={reset}>Clear filters</button>}</div>
+            {failed?<p>Marketplace inventory is temporarily unavailable.</p>:!filtered.length?<p>No matching collectibles.</p>:null}
+            {group||query.trim()?<section className={s.section}><div className={s.heading}><h2>{group==='recommended'?'Recommended for you':group||'Search results'}</h2>{group&&<button onClick={()=>setGroup('')}>Back to categories</button>}</div><div className={s.grid}>{(group==='recommended'?recommended:group?filtered.filter(p=>groupKey(p)===group):filtered).map(card)}</div>{banner}</section>:<>{recommended.length>0&&row('Recommended for you',recommended,'recommended')}{groups.map((g,i)=><div key={g}>{row(g,filtered.filter(p=>groupKey(p)===g),g)}{i===Math.ceil(groups.length/2)-1&&banner}</div>)}{!groups.length&&banner}</>}
+        </div>
     </main>;
 }

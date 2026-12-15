@@ -13,4 +13,6 @@ export type MarketplaceProduct = {
     image: string | null;
     available: boolean;
     searchText: string;
+    metadata?: Record<string, string>;
+    subcategory?: string;
 };

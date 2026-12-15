@@ -1,0 +1,3 @@
+import CommunityFeed from '@/components/community-feed';
+import Link from 'next/link';
+export default function Page(){return <section className="landing"><span className="eyebrow">COMMUNITY</span><h2>Activity Feed</h2><p>Connect with collectors, share your finds and discover what others are collecting.</p><div className="features">{[['Collectors','Find your people','collectors'],['Clubs','Explore shared interests','clubs'],['Discussions','Join the conversation','discussions'],['Calendar','Shows, releases and key dates','calendar']].map(([name,desc,path])=><Link key={path} className="feature" href={'/community/'+path}><div><strong>{name}</strong><p>{desc}</p></div></Link>)}</div><CommunityFeed/></section>}

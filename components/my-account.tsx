@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { uploadCollectorMedia } from '@/lib/collector-media';
+import MarketplacePreferences from './marketplace-preferences';
 import NotificationPreferences from './notification-preferences';
 import styles from './collector-account.module.css';
 
@@ -61,6 +62,7 @@ export default function MyAccount() {
                     <button className="primary" disabled={busy}>Save changes</button>
                 </form>
             </section>
+            <MarketplacePreferences />
             <section className="account-card"><h2>Notifications</h2><NotificationPreferences /></section>
             <section className="account-card"><h2>Security</h2><form className="account-form" onSubmit={async e => {
                 e.preventDefault(); const form = e.currentTarget; const password = String(new FormData(form).get('password')); setBusy(true);
