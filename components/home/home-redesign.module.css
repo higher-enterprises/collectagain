@@ -602,9 +602,9 @@
 
     .actionImage {
         height: clamp(
-            138.24px,
-            calc(46.08vh - 14.4vw),
-            302.4px
+            110.592px,
+            calc(36.864vh - 11.52vw),
+            241.92px
         );
     }
 
