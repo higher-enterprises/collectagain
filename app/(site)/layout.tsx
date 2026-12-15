@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CommunityProfilePreview from '@/components/community-profile-preview';
+import MarketplaceHome from '@/components/marketplace-home';
 import Header from '@/components/header';
 import BetaMemberSheet from '@/components/beta-member-sheet';
 import CommunityLayout from './community/layout';
@@ -43,7 +44,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     const businessVerify = path === '/business/verify';
     const businessDashboard = path === '/pros/my-businesses';
     const level = businessVerify ? 'public' : businessDashboard ? 'registered' : routeAccess(path);
-    const memberPreview = /^\/(community|tradespace)(?:\/|$)/.test(path);
+    const memberPreview = /^\/(community|tradespace|marketplace)(?:\/|$)/.test(path);
     useEffect(() => {
         if (!memberPreview && membership === 'visitor' && level !== 'public') router.replace((businessDashboard ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
     }, [membership, level, path, router, memberPreview]);
@@ -56,6 +57,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     }
     if (level !== 'public' && membership === null) return <><Header membership="visitor"/><main className="site-frame" aria-busy="true" style={{minHeight:480}}/></>;
     if (memberPreview && !permits(level, membership ?? 'visitor')) {
+        if (/^\/marketplace(?:\/|$)/.test(path)) {
+            return <><Header membership={membership ?? 'visitor'}/><div className="site-frame">
+                <div inert aria-hidden="true"><MarketplaceHome inventory={[]} failed={false}/></div>
+                <BetaMemberSheet title="Marketplace" path={path}/>
+            </div></>;
+        }
         const community = path === '/community' || path.startsWith('/community/');
         const title = community ? 'Community' : 'Tradespace';
         const PreviewLayout = community ? CommunityLayout : TradespaceLayout;

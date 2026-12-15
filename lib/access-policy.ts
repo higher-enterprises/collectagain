@@ -6,7 +6,7 @@ export function routeAccess(path: string): AccessLevel {
     if (path.startsWith('/pros/my-businesses')) return 'registered';
     if (path === '/my-account' || path.startsWith('/my-account/') || path === '/my-businesses') return 'registered';
     if (/^\/newsroom\/(story|stories|beyond)(?:\/|$)/.test(path)) return 'member';
-    if (/^\/(pros|auctions|marketplace|newsroom|catalog|coming-soon)(?:\/|$)/.test(path)) return 'public';
+    if (/^\/(pros|auctions|newsroom|catalog|coming-soon)(?:\/|$)/.test(path)) return 'public';
     return 'member';
 }
 export function permits(level: AccessLevel, membership: Membership) {
