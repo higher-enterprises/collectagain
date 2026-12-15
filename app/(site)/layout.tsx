@@ -37,7 +37,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     }, []);
     const businessVerify = path === '/business/verify';
     const businessDashboard = path === '/pros/my-businesses';
-    const level = businessVerify ? 'public' : businessDashboard ? 'registered' : routeAccess(path);
+    const level = path === '/' || path === '/discover' ? 'public' : businessVerify ? 'public' : businessDashboard ? 'registered' : routeAccess(path);
     useEffect(() => {
         if (membership === 'visitor' && level !== 'public') router.replace((businessDashboard ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
     }, [membership, level, path, router]);

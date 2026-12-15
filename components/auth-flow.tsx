@@ -119,7 +119,7 @@ export default function AuthFlow({ mode }: {
         </form>}
         {mode === 'login' && <>
             <Link className="ca-forgot" href="/forgot-password">Forgot password?</Link>
-            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link><Link className="ca-login-link" href="/marketplace"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explore as a guest</Link><a className="ca-login-link" href="https://business.collectagain.com"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 9l2-5h14l2 5v3H3zM5 12v8h14v-8M10 20v-5h4v5"/></svg>Claim your business</a>
+            <Link className="auth-secondary" href="/waitlist">Join the waiting list</Link><Link className="ca-login-link" href="/"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explore as a guest</Link><a className="ca-login-link" href="https://business.collectagain.com"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 9l2-5h14l2 5v3H3zM5 12v8h14v-8M10 20v-5h4v5"/></svg>Claim your business</a>
         </>}
         {mode === 'register' && <Link href="/login">Already have an account? Sign in</Link>}
         {mode === 'forgot-password' && <Link href="/login">Back to sign in</Link>}
