@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import DirectoryMap from './directory-map';
 import {MapPin, Search, ChevronDown} from 'lucide-react';
@@ -73,6 +74,7 @@ export function DirectoryHome(){
 type DirectorySearchParams = {q?:string;location?:string;city?:string;state?:string;category?:string};
 
 export function DirectorySearch({listings,initial}:{listings:Listing[];initial:DirectorySearchParams}) {
+ const router = useRouter();
  const [q,Q] = useState(initial.q ?? '');
  const [location,setLocation] = useState(() => ({...initialDirectoryLocation(initial),detectedCity:false}));
  const [cat,C] = useState(legacyCategoryFilter(initial.category ?? ''));
@@ -170,7 +172,15 @@ export function DirectorySearch({listings,initial}:{listings:Listing[];initial:D
        <option value="">All states</option>
        {directoryStates.map(([value,name])=><option key={value} value={value}>{name}</option>)}
      </select>
-     <select aria-label="Category" value={cat} onChange={e=>{C(e.target.value);S('');}}>
+     <select aria-label="Category" value={cat} onChange={e=>{
+       const next=e.target.value;
+       C(next);S('');
+       const params=new URLSearchParams();
+       if(q.trim())params.set('q',q.trim());
+       if(city.trim())params.set('location',city.trim());
+       if(state)params.set('state',state);
+       router.push((next?searchUrl(next):'/pros/search')+(params.size?'?'+params.toString():''));
+     }}>
        <option value="">All categories</option>
        {isLegacyCombinedCategory(cat)&&<option value={cat}>Coin Dealers and Stamp Dealers</option>}
        {physicalCategories.map(x=><option key={x}>{x}</option>)}
@@ -186,8 +196,13 @@ export function DirectorySearch({listings,initial}:{listings:Listing[];initial:D
      <select aria-label="View" value={mode} onChange={e=>M(e.target.value)}>
        <option value="map">Map</option><option value="grid">Grid</option><option value="list">List</option>
      </select>
-     <button type="button" className={s.useLocation} aria-label="Use my location" title="Use my location"
-       disabled={locating} onClick={()=>void detectLocation(true)}><MapPin size={17}/></button>
+     <button type="button" className={s.useLocation} onClick={()=>{
+       const params=new URLSearchParams();
+       if(q.trim())params.set('q',q.trim());
+       if(city.trim())params.set('location',city.trim());
+       if(state)params.set('state',state);
+       router.push((cat?searchUrl(cat):'/pros/search')+(params.size?'?'+params.toString():''));
+     }}>Search</button>
      {locationMessage && <p className={s.locationMessage} role="status">{locationMessage}</p>}
    </div>
    <div className={mode==='map'?s.split:s.content}>

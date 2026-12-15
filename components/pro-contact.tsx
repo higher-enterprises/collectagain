@@ -24,7 +24,7 @@ export default function ProContact({listing,exchange,mats=[],ebayStoreUrl}:{
  useEffect(()=>{
    let active=true;
    void getSupabase().rpc('ca_pro_contactable',{l:listing.id}).then(r=>{
-     if(active){A(Boolean(r.data));if(r.error)E('Contact availability could not be checked.');}
+     if(active){A(!r.error && Boolean(r.data));if(r.error)console.error('Business contact availability:',r.error.message);}
    });
    return ()=>{active=false;};
  },[listing.id]);
@@ -91,23 +91,19 @@ export default function ProContact({listing,exchange,mats=[],ebayStoreUrl}:{
  const address=listing.directory_locations?.slice().sort((a,b)=>Number(!a.address)-Number(!b.address)
    ||(a.id??'').localeCompare(b.id??''))[0]?.address;
  const location=[address,[listing.city,listing.region].filter(Boolean).join(', '),listing.postal_code].filter(Boolean).join(', ');
- const directions=location?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location):'';
  return <section className={s.panel} id="contact">
    <h2>Contact this business</h2>
-   <div className={s.actions}>
-     {listing.phone&&<a href={`tel:${listing.phone}`}>{listing.phone}</a>}
-     {listing.website_url&&<a href={listing.website_url} target="_blank" rel="noreferrer">Website</a>}
-     {ebayStoreUrl&&<a href={ebayStoreUrl} target="_blank" rel="noreferrer">View eBay Store</a>}
-     {listing.email&&<a href={`mailto:${listing.email}`}>Email</a>}
-     {!listing.online_only&&directions&&<a href={directions} target="_blank" rel="noreferrer">Directions</a>}
-   </div>
-   {location&&<p className={s.muted}>{location}</p>}
+   <dl className={s.contactDetails}>
+     {listing.phone&&<div><dt>Phone</dt><dd><a href={`tel:${listing.phone}`}>{listing.phone}</a></dd></div>}
+     {listing.website_url&&<div><dt>Website</dt><dd><a href={listing.website_url} target="_blank" rel="noreferrer">Visit website</a></dd></div>}
+     {listing.email&&<div><dt>Email</dt><dd><a href={`mailto:${listing.email}`}>{listing.email}</a></dd></div>}
+     {location&&<div><dt>Address</dt><dd>{location}</dd></div>}
+     {ebayStoreUrl&&<div><dt>eBay</dt><dd><a href={ebayStoreUrl} target="_blank" rel="noreferrer">View eBay Store</a></dd></div>}
+   </dl>
    <div className={s.actions}>
      {available&&<button className={s.button} type="button" aria-expanded={open} onClick={()=>{O(!open);J(false);}}>Contact business</button>}
      {available&&listing.appointment_booking_enabled&&!listing.online_only&&<button className={s.secondary} type="button"
        aria-expanded={booking} onClick={()=>{J(!booking);O(false);}}>Request an appointment</button>}
-     <Link href="/community/inquiries">My inquiries</Link>
-     {available===false&&<Link href={`/pros/${listing.slug}/claim`}>Claim this business</Link>}
    </div>
    {booking&&<form className={s.form} onSubmit={appointment}>
      <label>Preferred date and time<input type="datetime-local" name="preferred" required/></label>

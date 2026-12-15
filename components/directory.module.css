@@ -40,12 +40,14 @@
 .searchPage .filters .useLocation {
     display: grid;
     place-items: center;
-    padding: 0 12px;
+    padding: 0 22px;
     min-height: 40px;
-    color: #a9440a;
-    border: 1px solid #ded8d1;
+    color: white;
+    border: 0;
     border-radius: 8px;
-    background: white;
+    background: #b65e29;
+    font-weight: 700;
+    cursor: pointer;
 }
 .useLocation:disabled { opacity: .6; }
 .locationMessage {

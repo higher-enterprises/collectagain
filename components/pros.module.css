@@ -6,6 +6,85 @@
     box-sizing: border-box;
 }
 .back{font-size:.9rem;color:#6b5c4f}
+.businessProfile {
+    max-width: 1440px;
+    width: 100%;
+}
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: #695b50;
+}
+.breadcrumb a {
+    color: #695b50;
+    text-decoration: none;
+}
+.businessProfile .cover {
+    display: block;
+    height: clamp(160px, 16vw, 245px);
+    margin: 14px 0 0;
+}
+.businessProfile .identity {
+    align-items: center;
+    padding: 20px 24px;
+    margin: 0 0 24px;
+    background: white;
+    border-radius: 0 0 12px 12px;
+}
+.businessProfile .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: 24px;
+}
+.businessProfile .aside {
+    display: grid;
+    gap: 16px;
+}
+.businessProfile .panel {
+    padding: 24px;
+}
+.contactDetails, .hours {
+    margin: 0;
+    display: grid;
+    gap: 12px;
+}
+.contactDetails > div {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee7df;
+}
+.contactDetails dt {
+    font-size: 12px;
+    color: #695b50;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.contactDetails dd, .hours dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.contactDetails a {
+    color: #9a3e0b;
+    text-decoration: none;
+}
+.hours > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+}
+.hours dt {
+    text-transform: capitalize;
+}
+@media (max-width: 760px) {
+    .businessProfile .layout {
+        grid-template-columns: 1fr;
+    }
+    .businessProfile .panel {
+        padding: 18px;
+    }
+}
 .cover{width:100%;height:clamp(155px,24vw,295px);object-fit:cover;border-radius:16px;margin:14px 0}
 .identity{display:flex;align-items:flex-start;gap:14px;margin:10px 0 18px}
 .icon{color:#ae480f;margin-top:6px}
