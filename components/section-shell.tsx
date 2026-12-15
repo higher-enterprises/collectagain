@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Users, UsersRound, MessagesSquare, Calendar, Mail, House, PanelLeftClose, PanelLeftOpen, ArrowLeftRight, Heart, History, Search, ChevronLeft, ChevronRight, SlidersHorizontal, LayoutGrid, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, type LucideIcon, } from 'lucide-react';
+import { Users, MessagesSquare, Calendar, Mail, PanelLeftClose, PanelLeftOpen, ArrowLeftRight, Heart, History, UserRound, Search, ChevronLeft, ChevronRight, SlidersHorizontal, LayoutGrid, Bot, Contact, Layers, BookOpen, Coins, Stamp, Trophy, Hourglass, Gamepad2, Disc3, Clapperboard, Library, Palette, Footprints, Package, type LucideIcon, } from 'lucide-react';
 import { useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -45,7 +45,7 @@ export default function SectionShell({ title, options, placeholder, eras = false
     const [collapsed,setCollapsed] = useState(false);
     useEffect(()=>{if(compactNav)try{setCollapsed(localStorage.getItem('ca-nav-'+title)==='collapsed')}catch{}},[compactNav,title]);
     const toggleNav=()=>{const next=!collapsed;setCollapsed(next);try{localStorage.setItem('ca-nav-'+title,next?'collapsed':'expanded')}catch{}};
-    const navIcons:Record<string,LucideIcon>={'The Gathering':House,Collectors:Users,Clubs:UsersRound,Discussions:MessagesSquare,Calendar,Messages:Mail,'Trade Exchange':ArrowLeftRight,'Trade Offers':Mail,'Trade History':History,'Want Lists':Heart};
+    const navIcons:Record<string,LucideIcon>={Profile:UserRound,Social:MessagesSquare,Collectors:Users,Discussions:MessagesSquare,Calendar,Messages:Mail,'Trade Exchange':ArrowLeftRight,'Trade Offers':Mail,'Trade History':History,'Want Lists':Heart};
     const rail = useRef<HTMLDivElement>(null);
     const currentYear = new Date().getFullYear();
     const latestDecade = Math.floor(currentYear / 10) * 10;

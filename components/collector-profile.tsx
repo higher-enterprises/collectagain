@@ -25,17 +25,17 @@ import { useEffect } from 'react';
 type Profile = { id:string; first_name:string; last_name:string; username:string; bio:string; interests:string[]; avatar_url:string|null; banner_url:string|null; created_at:string; onboarded:boolean };
 type Item = { id:string; name:string; category:string; image_url:string|null;catalog_id:string|null };
 
-export default function CollectorProfile({ own = false }: { own?: boolean }) {
+export default function CollectorProfile({ own = false, embedded = false }: { own?: boolean; embedded?: boolean }) {
     const path = usePathname();
     const key = path.startsWith('/my-collection') ? '/my-collection' : path.split('/').slice(0,3).join('/');
-    return <CollectorProfileContent key={key} own={own}/>;
+    return <CollectorProfileContent key={key} own={own} embedded={embedded}/>;
 }
-function CollectorProfileContent({ own }: { own: boolean }) {
+function CollectorProfileContent({ own, embedded }: { own: boolean; embedded: boolean }) {
     const pathname = usePathname();
-    const base = pathname.startsWith('/my-collection')
+    const base = embedded ? '/my-collection' : pathname.startsWith('/my-collection')
         ? '/my-collection'
         : pathname.split('/').slice(0, 3).join('/');
-    const rawSection = pathname.slice(base.length).replace(/^\//, '');
+    const rawSection = (embedded ? '' : pathname.slice(base.length)).replace(/^\//, '');
     const section = rawSection === 'posts' ? '' : rawSection;
     const collection = section === 'collection' || (own && !section); 
     const [drawer,setDrawer] = useState(false);
@@ -112,7 +112,7 @@ function CollectorProfileContent({ own }: { own: boolean }) {
     const source=section==='trademats'?tradeItems:items;
     return (
         <main className={styles.profile}>
-            {mine && <aside className={styles.side}><nav aria-label="Account navigation">{[
+            {mine && !embedded && <aside className={styles.side}><nav aria-label="Account navigation">{[
                 ['Profile','/my-profile',User],['Collections','/my-collection',Layers],['Want List','/my-collection/want-list',Heart],['Trademats','/tradespace/my-trademats',ArrowLeftRight],['Network','/community/collectors',Users],['Pros','/my-businesses',Store],['Inbox','/community/messages',Inbox],['Account Settings','/my-account',Settings]
             ].map(([label,href,Icon])=>{const Glyph=Icon as typeof User;return <Link key={String(label)} href={String(href)} className={label==='Profile'?styles.sideActive:''}><Glyph size={21}/>{String(label)}</Link>;})}</nav><div className={styles.promo}><h2>Build Your Collection</h2><p>Track, trade, list and connect with collectors worldwide.</p><Link href="/marketplace">Explore the Marketplace →</Link></div></aside>}
             <div className={styles.main}> <div className={styles.coverWrap}>
