@@ -34,7 +34,7 @@ export default function HomeRedesign({inventory,failed,latestNews,shopProducts, 
  
  {term && <section id="home-results" className={s.section}><div className={s.heading}><h2>{term?'Search results':'Featured Collectibles'}</h2>{term?<button onClick={()=>{reset()}}>Clear filters</button>:<Link href="/marketplace">View More →</Link>}</div><div className={s.products}>{(term?products:products.slice(0,6)).map(p=><article key={p.id}><Link href={p.href??(p.handle?'/marketplace/'+encodeURIComponent(p.handle):'/marketplace')}><div className={s.photo}>{p.image?<img src={p.image} alt={p.name} loading="lazy"/>:<span>No image available</span>}</div><h3>{p.name}</h3></Link><strong>{new Intl.NumberFormat('en-US',{style:'currency',currency:p.currency}).format(p.price)}</strong>{p.seller&&<small>{p.seller}</small>}</article>)}</div>{!products.length&&<p>{failed?'Marketplace inventory is temporarily unavailable.':term?'No matching collectibles.':'No collectibles currently listed.'}</p>}</section>}
  {!term && <>{homeAuctions}
-   {latestNews}<EraCarousel/></>}
+   {latestNews}{/* <EraCarousel/> */}</>}
 
  
  </div>;
