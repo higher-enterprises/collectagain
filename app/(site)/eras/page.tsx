@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
     const ordered = [...decades].sort((a, b) => a - b);
     const guides = await Promise.all(ordered.map(async decade => ({ decade, guide: await loadGuide(decade) })));
-    return <main><EditorialEraScroller/><div className={s.page}><section className={s.hero}><div className={s.heroText}><h1>Collecting Through the <span className={s.accent}>Eras</span></h1><p>A chronological look at the people, culture and collectibles that have shaped generations of collectors.</p></div><img src="/images/home/hero.webp" alt="Collectibles across generations"/></section><nav className={s.timeline} aria-label="Decade timeline">{[...decades].reverse().map(d=><Link key={d} href={`/era/${d}s`}>{d}s</Link>)}</nav><div className={grid.decadeGrid}>
+    return <main><EditorialEraScroller/><div className={s.page}><div className={grid.decadeGrid}>
     {guides.map(({ decade, guide }) => (
         <article className={grid.decadeCard} key={decade}>
             <Link href={`/era/${decade}s`}>
