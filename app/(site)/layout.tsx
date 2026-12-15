@@ -1,4 +1,5 @@
 "use client";
+import {TradematPreview} from '@/components/trademat-header';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -58,11 +59,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         const title = community ? 'Community' : 'Tradespace';
         const PreviewLayout = community ? CommunityLayout : TradespaceLayout;
         return <><Header membership={membership ?? 'visitor'}/><div className="site-frame">
-            <div inert aria-hidden="true"><PreviewLayout>{community && path === "/community" ? <CommunityProfilePreview/> : <section className="landing">
+            <div inert aria-hidden="true"><PreviewLayout>{community && path === "/community" ? <CommunityProfilePreview/> : !community ? <TradematPreview/> : <section className="landing">
                 <span className="eyebrow">{title.toUpperCase()}</span>
                 <h2>{community ? 'Social' : 'Browse Trademats'}</h2>
                 <p>{community ? 'Connect with collectors, share your finds and discover what others are collecting.' : 'Discover collections, find potential trades and connect with fellow collectors.'}</p>
-                {community ? <div className="feature"><strong>Collector conversations</strong><p>Share your latest finds and connect with fellow collectors.</p></div> : <><div className="ca-mat-filters"><input placeholder="Search Trademats"/><select><option>All categories</option></select></div><div className="ca-mat-grid"><div className="mat-card">Explore collector Trademats</div></div></>}
+                {community ? <div className="feature"><strong>Collector conversations</strong><p>Share your latest finds and connect with fellow collectors.</p></div> : null}
             </section>}</PreviewLayout></div>
             <BetaMemberSheet title={title} path={path}/>
 

@@ -34,7 +34,7 @@ type Item = {
     availability: string;
     catalog_id?: string | null;
 };
-export function Media({ path, cls, catalogId }: { path: string | null; cls?: string; catalogId?: string | null }) {
+export function Media({ path, cls, catalogId, fallback }: { path: string | null; cls?: string; catalogId?: string | null; fallback?: string }) {
     const [reference, setReference] = useState<string | null>(null);
     useEffect(() => {
         let live = true;
@@ -57,7 +57,7 @@ export function Media({ path, cls, catalogId }: { path: string | null; cls?: str
         return () => { active = false; if (resolved.startsWith('blob:')) URL.revokeObjectURL(resolved); };
     }, [path]);
     if (!path && reference) return <figure className={cls}><img src={reference} alt="" loading="lazy"/><figcaption>Catalog image</figcaption></figure>;
-    return url ? <img className={cls} src={url} alt="Collector upload"/> : null;
+    return url ? <img className={cls} src={url} alt="Collector upload"/> : fallback ? <img className={cls} src={fallback} alt=""/> : null;
 }
 async function upload(file: File | null, _id: string) {
     return uploadCollectorMedia(file);
