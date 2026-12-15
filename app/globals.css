@@ -113,3 +113,17 @@ header nav a{font-size:14px;font-weight:700;height:100%;display:flex;align-items
 .ca-beta-dialog form :is(p,button),.ca-beta-dialog form label:has(textarea) { grid-column:1/-1; }
 .ca-beta-dialog .auth-primary { background:#df590b; color:white; border:0; border-radius:8px; padding:12px; cursor:pointer; }
 @media(max-width:600px){.ca-beta-dialog{padding:24px 18px}.ca-beta-dialog form{grid-template-columns:1fr}}
+
+/* Beta application scrolling and category selection */
+.ca-beta-dialog { max-height:85vh; max-height:85dvh; overflow-y:auto; overscroll-behavior:contain; }
+.ca-beta-dialog .auth-form { height:auto; max-height:none; overflow:visible; }
+.ca-beta-dialog .ca-beta-form { height:auto; max-height:none; overflow:visible; }
+.ca-beta-interests { grid-column:1/-1; display:grid; gap:5px; font-size:13px; text-align:left; }
+.ca-beta-interests summary { cursor:pointer; padding:9px; border:1px solid #ded6cd; border-radius:7px; background:white; }
+.ca-beta-options { max-height:180px; overflow-y:auto; padding:8px; border:1px solid #ded6cd; border-radius:7px; background:white; }
+.ca-beta-form .ca-beta-options label { display:flex; align-items:center; gap:8px; padding:4px; }
+.ca-beta-form .ca-beta-options input[type=checkbox] { width:16px; height:16px; flex:none; accent-color:#df590b; }
+.ca-beta-submit { grid-column:1/-1; }
+.ca-beta-submit button { width:100%; }
+.ca-beta-dialog .ca-beta-submit { position:sticky; bottom:-32px; background:#fffdfb; padding:12px 0 20px; z-index:2; }
+@media(max-width:600px){.ca-beta-dialog .ca-beta-submit{bottom:-24px}}
