@@ -69,3 +69,30 @@ header nav a{font-size:14px;font-weight:700;height:100%;display:flex;align-items
 
 /* Tradespace uses the Auctions page frame and hero module. */
 .ca-mat-page .ca-mat-toolbar{display:flex;align-items:center;gap:8px;margin:0 0 24px;flex-wrap:wrap;font:inherit;font-size:13px}.ca-mat-toolbar .interior-search{flex:1;min-width:240px;margin:0}.ca-mat-dropdown{position:relative}.ca-mat-dropdown summary,.ca-mat-toolbar>select{list-style:none;display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #e0d9d1;border-radius:7px;background:#fffdfb;font:inherit;cursor:pointer}.ca-mat-dropdown summary::-webkit-details-marker{display:none}.ca-mat-options{position:absolute;z-index:20;top:calc(100% + 5px);left:0;min-width:180px;max-height:280px;overflow:auto;background:#fffdfb;border:1px solid #e0d9d1;border-radius:8px;padding:8px}.ca-mat-options label{display:flex;align-items:center;gap:8px;padding:6px;white-space:nowrap}.ca-mat-options input{accent-color:#df590b}.ca-mat-page .ca-mat-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0}.ca-mat-page .mat-card{min-width:0;padding:9px}.ca-mat-page .mat-card p{font-size:13px}.ca-mat-page .mat-card p svg{display:inline;vertical-align:middle}@media(max-width:900px){.ca-mat-page .ca-mat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:550px){.ca-mat-page .ca-mat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Tradespace unified toolbar final */
+.ca-mat-page form.ca-mat-toolbar {
+    background: #f0ebe5;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 0 0 12px;
+    gap: 8px;
+    box-sizing: border-box;
+}
+
+.ca-mat-page form.ca-mat-toolbar > .interior-search {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.ca-mat-page form.ca-mat-toolbar button[type="submit"] {
+    border-radius: 8px;
+}
+
+.ca-mat-page .ca-mat-toolbar + .ca-mat-grid {
+    margin-top: 0;
+}
