@@ -84,7 +84,7 @@ export function listingMatchesCategory(listing:Listing,category:string,labels=li
 }
 
 export const slugify=(s:string)=>s.toLowerCase().replace(/ & /g,'-').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
-export const searchUrl=(category:string)=>'/pros/search?category='+encodeURIComponent(category);
+export const searchUrl=(category:string)=>'/pros/'+slugify(legacyCategoryFilter(category));
 export const locationTypeLabels = {
  storefront:'Storefront',home_based:'Home-Based Dealer',online_only:'Online Only',
 } as const;

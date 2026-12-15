@@ -33,7 +33,7 @@ export default function ProProfile({listing:l,events,products,commerce,auctions,
  const hours=Object.entries(location?.hours??{}).filter((entry):entry is [string,string]=>typeof entry[1]==='string');
  const showVisit=Boolean(location?.address||hours.length||events.length||l.visit_mode);
  return <main className={s.page}>
-   <Link href="/pros/search" className={s.back}>← Back to Pros</Link>
+   <Link href="/pros" className={s.back}>← Back to Pros</Link>
    <img src={cover} className={s.cover} alt={logo?l.name+' logo':''}
      style={logo?{objectFit:'contain',background:'#f5eee4',padding:16}:undefined}/>
    <header className={s.identity}>

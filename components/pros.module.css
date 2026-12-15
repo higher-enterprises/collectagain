@@ -1,4 +1,10 @@
-.page{max-width:1260px;margin:auto;padding:24px 20px 48px;color:#211a15}
+.page {
+    max-width: 1260px;
+    margin: auto;
+    padding: 24px clamp(20px, 2.4vw, 36px) 48px;
+    color: #211a15;
+    box-sizing: border-box;
+}
 .back{font-size:.9rem;color:#6b5c4f}
 .cover{width:100%;height:clamp(155px,24vw,295px);object-fit:cover;border-radius:16px;margin:14px 0}
 .identity{display:flex;align-items:flex-start;gap:14px;margin:10px 0 18px}
