@@ -58,7 +58,7 @@ export function DirectoryHome(){
    <div className={s.content}>
      
      {groups.map(group=><section key={group.name} className={s.categoryGroup} aria-label={group.name}>
-       {group.name !== "Shop, Sell, & Trade" && <h3>{group.name}</h3>}
+       {group.name === "Shop, Sell, & Trade" ? null : <h3>{group.name}</h3>}
        <div className={`${s.tiles} ${s.categoryTiles}`}>
          {group.items.map(category=><Link key={category}
            href={searchUrl(category)+(hasZip?`&location=${zip}`:'')}>
