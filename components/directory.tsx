@@ -58,8 +58,7 @@ export function DirectoryHome(){
    <div className={s.content}>
      <div className={s.heading}>
        <h2>Explore Pros</h2>
-       <Link href={hasZip?`/pros/search?location=${zip}`:'/pros/search'}>Browse all professionals →</Link>
-       <Link href="/pros/join">Claim or list a business →</Link>
+
      </div>
      {groups.map(group=><section key={group.name} className={s.categoryGroup} aria-label={group.name}>
        <h3>{group.name}</h3>

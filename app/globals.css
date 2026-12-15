@@ -56,3 +56,8 @@ header nav a{font-size:14px;font-weight:700;height:100%;display:flex;align-items
 @media(max-width:1000px){.global-header .header-inner{padding-top:8px}.global-header .primary-nav{height:58px}}
 .ca-member-sheet{position:fixed;inset:auto 0 0;z-index:1100;min-height:50dvh;max-height:calc(100dvh - 80px);overflow:auto;background:#fffdfb;border-top:1px solid var(--line);border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:28px 24px;box-sizing:border-box}
 .ca-member-sheet h2{margin:0}.ca-member-sheet p{max-width:520px;margin:0}.ca-member-sheet>a:last-child{font-size:13px;color:var(--ink)}
+
+/* Beta preview sheet */
+.ca-member-sheet.ca-beta-sheet{background:rgba(255,253,251,.79);backdrop-filter:blur(1px);animation:caBetaReveal .3s ease-out;}
+@keyframes caBetaReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ca-beta-sheet{animation:none!important}}

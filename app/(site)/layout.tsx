@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/components/header';
+import BetaMemberSheet from '@/components/beta-member-sheet';
 import CommunityLayout from './community/layout';
 import TradespaceLayout from './tradespace/layout';
 import SiteFooter from '@/components/site-footer';
@@ -39,7 +40,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     }, []);
     const businessVerify = path === '/business/verify';
     const businessDashboard = path === '/pros/my-businesses';
-    const level = path === '/' || path === '/discover' ? 'public' : businessVerify ? 'public' : businessDashboard ? 'registered' : routeAccess(path);
+    const level = businessVerify ? 'public' : businessDashboard ? 'registered' : routeAccess(path);
     const memberPreview = /^\/(community|tradespace)(?:\/|$)/.test(path);
     useEffect(() => {
         if (!memberPreview && membership === 'visitor' && level !== 'public') router.replace((businessDashboard ? '/business/login' : '/login') + '?next=' + encodeURIComponent(path));
@@ -62,12 +63,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 <p>{community ? 'Connect with collectors, share your finds and discover what others are collecting.' : 'Discover collections, find potential trades and connect with fellow collectors.'}</p>
                 <div className="features">{(community ? ['Collectors','Clubs','Discussions','Calendar'] : ['My Trademats','Want Lists','Trade Exchange','Trade Offers']).map(label => <div className="feature" key={label}><strong>{label}</strong></div>)}</div>
             </section></PreviewLayout></div>
-            <section className="ca-member-sheet" aria-labelledby="ca-member-title">
-                <h2 id="ca-member-title">{title} is a members-only feature.</h2>
-                <p>{membership === 'visitor' ? 'Sign in to connect with the Collect Again community and access member features.' : 'Your account is registered. Membership approval is required to access this section.'}</p>
-                <Link className="primary" href={membership === 'visitor' ? '/login?next=' + encodeURIComponent(path) : '/my-account'}>{membership === 'visitor' ? 'Continue to sign in' : 'My account'}</Link>
-                <Link href="/">Continue exploring</Link>
-            </section>
+            <BetaMemberSheet title={title} path={path}/>
+
         </div></>;
     }
     if (!permits(level, membership ?? 'visitor')) {
