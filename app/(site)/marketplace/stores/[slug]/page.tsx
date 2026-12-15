@@ -3,7 +3,7 @@ import {notFound} from 'next/navigation';
 import {getDirectoryListing,getProCommerce} from '@/lib/directory-server';
 import {directoryImage,listingCategories} from '@/lib/directory';
 import {dealerConnection,dealerProductUrl} from '@/lib/shopify/dealers';
-import {getProCatalogPage} from '@/lib/shopify/pro-items';
+import {getIndexedProPage} from '@/lib/dealer-inventory';
 import {dealerStoreUrl} from '@/lib/pro-commerce';
 import {getDealerAuctions} from '@/lib/auctions/dealer';
 import DealerAuctionCards from '@/components/dealer-auction-cards';
@@ -19,8 +19,9 @@ export default async function StorePage({params,searchParams}:{
  if(!listing)notFound();
  const [connection,commerce]=await Promise.all([dealerConnection(listing.id).catch(()=>null),getProCommerce(listing.id)]);
  const seller=commerce.ebay?.seller_username;
- if(!connection&&!seller)notFound();
- const tab=seller&&(search.tab==='auctions'||!connection)?'auctions':'shop';
+ const hasShop=Boolean(connection)||(await getIndexedProPage(listing.id,{limit:1})).nodes.length>0;
+ if(!hasShop&&!seller)notFound();
+ const tab=seller&&(search.tab==='auctions'||!hasShop)?'auctions':'shop';
  const base=dealerStoreUrl(slug);
  const value=(key:string,limit:number)=>typeof search[key]==='string'?search[key].trim().slice(0,limit):'';
  const term=value('q',100);
@@ -28,7 +29,7 @@ export default async function StorePage({params,searchParams}:{
  const auctionPage=Math.min(400,Math.max(1,Number.parseInt(value('page',4),10)||1));
  const productQuery=[term?`title:"${term.replace(/["\\]/g,'\\$&')}"`:'',available?'available_for_sale:true':''].filter(Boolean).join(' AND ');
  const [catalog,auctions]=await Promise.all([
-   tab==='shop'&&connection?getProCatalogPage(connection,{after:value('after',1024)||undefined,before:value('before',1024)||undefined,query:productQuery}).catch(()=>null):null,
+   tab==='shop'&&hasShop?getIndexedProPage(listing.id,{after:value('after',1024)||undefined,before:value('before',1024)||undefined,term,available}).catch(()=>null):null,
    tab==='auctions'&&seller&&commerce.ebay?getDealerAuctions(commerce.ebay,slug,auctionPage).catch(()=>null):null,
  ]);
  const shopPage=(direction:'after'|'before',cursor:string)=>{
@@ -46,7 +47,7 @@ export default async function StorePage({params,searchParams}:{
        <Link href={`/pros/${encodeURIComponent(slug)}`}>View Pros profile</Link></div>
    </header>
    <nav className={styles.tabs} aria-label="Store sections">
-     {connection&&<Link href={base} aria-current={tab==='shop'?'page':undefined}>Shop</Link>}
+     {hasShop&&<Link href={base} aria-current={tab==='shop'?'page':undefined}>Shop</Link>}
      {seller&&<Link href={`${base}?tab=auctions`} aria-current={tab==='auctions'?'page':undefined}>Auctions</Link>}
    </nav>
    {tab==='shop'?<section className={styles.panel}>
@@ -56,8 +57,8 @@ export default async function StorePage({params,searchParams}:{
        <label><input type="checkbox" name="available" value="1" defaultChecked={available}/> In stock only</label>
        <button className={styles.button}>Search</button>
      </form>
-     {!catalog?<p>Shopify products are temporarily unavailable.</p>:catalog.nodes.length===0?<p>No products match.</p>:
-       <div className={styles.storeGrid}>{catalog.nodes.map(product=><Link className={styles.storeCard} key={product.handle} href={dealerProductUrl(slug,product.handle)}>
+     {!catalog?<p>Inventory is temporarily unavailable.</p>:catalog.nodes.length===0?<p>No products match.</p>:
+       <div className={styles.storeGrid}>{catalog.nodes.map(product=><Link className={styles.storeCard} key={product.handle} href={product.href}>
          {product.featuredImage&&<img src={product.featuredImage.url} alt="" loading="lazy"/>}
          <strong>{product.title}</strong>
          <span>{new Intl.NumberFormat('en-US',{style:'currency',currency:product.priceRange.minVariantPrice.currencyCode}).format(Number(product.priceRange.minVariantPrice.amount))}</span>

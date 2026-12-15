@@ -1,0 +1,5 @@
+import {notFound} from 'next/navigation';
+import {getIndexedItem} from '@/lib/dealer-inventory';
+import MarketplaceDetail from '@/components/marketplace-detail';
+export const dynamic='force-dynamic';
+export default async function Page({params}:{params:Promise<{id:string}>}){const r=await getIndexedItem((await params).id);if(!r)notFound();const p=r.snapshot,d=r.directory_listings as unknown as {name:string;slug:string};return <MarketplaceDetail product={{id:r.id,handle:r.id,title:p.title,description:p.description||'',vendor:d.name,productType:p.productType||'',category:p.category||'Uncategorized',metadata:p.classification||{},availableForSale:r.source_available,images:{nodes:(p.images?.nodes||[]).map((x:{url:string})=>({...x,altText:null}))},variants:{nodes:(p.variants?.nodes||[]).map((v:any)=>({...v,availableForSale:r.source_available&&(v.availableForSale??true)}))}}} related={[]} dealer={d} externalActions={{purchaseUrl:r.source_available&&r.for_sale?r.purchase_url:null,tradeable:r.source_available&&r.tradeable,inventoryId:r.id}}/>;}

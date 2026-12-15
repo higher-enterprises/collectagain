@@ -11,7 +11,7 @@ const bodyFont=Inter({subsets:['latin'],variable:'--bc-body'});
 import {useEffect,useState} from 'react';
 import {Building2,MapPin,ShoppingBag,Users,Inbox,Plus,Repeat2} from 'lucide-react';
 import ProCommerceSettings from '@/components/pro-commerce-settings';
-import ProMercurSettings from '@/components/pro-mercur-settings';
+import CommerceProductManager from '@/components/commerce-product-manager';
 import ProShopifySettings from '@/components/pro-shopify-settings';
 import ProLocationSettings from '@/components/pro-location-settings';
 import ProProfileSettings from '@/components/pro-profile-settings';
@@ -164,7 +164,7 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
      {currentSection!=='marketplace'&&<header className={styles.businessHeader}><h2>{business.name}</h2><span>{manager?'Manager':'Representative'}</span></header>}
      {(currentSection==='overview'||currentSection==='verification')&&<section className={styles.card}>
        <h3>{dashboardError?'Verification status unavailable':!dashboard?'Checking verification…':approved?'Business overview':dashboard.status==='pending'?'Your business is awaiting verification':dashboard.status==='rejected'?'Verification not approved':'Business verification required'}</h3>
-       {!approved?<><p>{dashboard?.status==='pending'?'Your application is under review. Marketplace and additional business tools become available after approval.':'Complete business verification before accessing marketplace tools.'}</p>{dashboard?.status!=='pending'&&<Link className={styles.primary} href="/business/verify">Business verification</Link>}</>:<><p>Manage your business performance and connected sales channels.</p>{currentSection==='overview'&&<><div className={styles.metricGrid}>{[['Available for payout','—'],['Pending payouts','—'],['Net sales (30 days)','—'],['Orders (30 days)','—'],['Marketplace products',dashboard?.products??'—']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><p>Financial metrics appear when their data sources are connected. A dash means unavailable.</p>{manager&&<button className={styles.primary} onClick={()=>setSection('marketplace')}>Manage marketplace</button>}</>}</>}
+       {!approved?<><p>{dashboard?.status==='pending'?'Your application is under review. Marketplace and additional business tools become available after approval.':'Complete business verification before accessing marketplace tools.'}</p>{dashboard?.status!=='pending'&&<Link className={styles.primary} href="/business/verify">Business verification</Link>}</>:<><p>Manage your business performance and connected sales channels.</p>{currentSection==='overview'&&<><div className={styles.metricGrid}>{[['Marketplace products',dashboard?.products??'—']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><p>Manage your connected inventory and trade availability.</p>{manager&&<button className={styles.primary} onClick={()=>setSection('marketplace')}>Manage marketplace</button>}</>}</>}
      </section>}
      {manager&&<>
        <section className={styles.card} hidden={currentSection!=='profile'}>
@@ -188,7 +188,7 @@ function BusinessWorkspace({business,businesses,onSelect,onSave}:{
          <div className={styles.subsection}><BusinessBranding listingId={business.id}/></div><div className={styles.subsection}><ProProfileSettings listingId={business.id}/></div>
        </section>
        <div hidden={currentSection!=='location'}><ProLocationSettings listingId={business.id}/></div>
-       {approved&&currentSection==='marketplace'&&<ProMercurSettings listingId={business.id}/>}
+       {approved&&manager&&currentSection==='marketplace'&&<CommerceProductManager listingId={business.id}/>}
        {approved&&currentSection==='settings'&&<section className={styles.card}><h2>Account settings</h2><div className={styles.subsection}><h3>Shopify integration</h3><ProShopifySettings listingId={business.id}/></div><div className={styles.subsection}><h3>eBay integration</h3><ProCommerceSettings listingId={business.id} area="auctions"/></div></section>}
        
        {approved&&currentSection==='trade'&&<div><ProCommerceSettings listingId={business.id} area="trade"/></div>}

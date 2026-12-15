@@ -1,6 +1,6 @@
 import {dealerConnection,dealerProductUrl} from '@/lib/shopify/dealers';
 import {getDirectoryEvents,getDirectoryListing,getProCommerce} from '@/lib/directory-server';
-import {getProCatalog,getProProducts} from '@/lib/shopify/pro-items';
+import {getIndexedProPage} from '@/lib/dealer-inventory';
 import {getDealerAuctions} from '@/lib/auctions/dealer';
 import ProProfile from '@/components/pro-profile';
 import {notFound} from 'next/navigation';
@@ -19,11 +19,11 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
    ?(await getDealerAuctions(commerce.ebay,slug)).items.slice(0,12):[]).catch(()=>null);
  const [events,products,commerce,auctions]=await Promise.all([
    getDirectoryEvents(listing.id),
-   (connection?getProCatalog(connection):connection===null?getProProducts(listing.marketplace_handles??[]):Promise.resolve([])).catch(()=>{
+   getIndexedProPage(listing.id,{limit:12}).then(p=>p.nodes).catch(()=>{
      console.error('[Pros] Could not load Shopify products for',listing.slug);
      return [];
    }),
    commercePromise,auctionsPromise,
  ]);
- return <ProProfile listing={listing} events={events} commerce={commerce} auctions={auctions} shopConnected={Boolean(connection)} products={products.slice(0,12).map(product=>({...product,href:connection?dealerProductUrl(listing.slug,product.handle):`/marketplace/${product.handle}`}))}/>;
+ return <ProProfile listing={listing} events={events} commerce={commerce} auctions={auctions} shopConnected={Boolean(connection)||products.length>0} products={products}/>;
 }
