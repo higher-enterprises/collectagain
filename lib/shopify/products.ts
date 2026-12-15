@@ -30,7 +30,7 @@ export async function getMarketplaceProducts(signal?: AbortSignal): Promise<Mark
         }, undefined, undefined, signal);
         for (const p of data.products.nodes) {
             const metadata = Object.fromEntries(p.metafields.flatMap(m => m ? [[m.key, m.value]] : []));
-            const category = categories.find(c => c.toLowerCase() === metadata.category?.trim().toLowerCase()) ?? 'Uncategorized';
+            const category = categories.find(c => c.toLowerCase() === (metadata.category || p.productType).trim().toLowerCase()) ?? 'Uncategorized';
             const year = /^\d{1,4}$/.test(metadata.year ?? '') ? Number(metadata.year) : null;
             const decade = year !== null ? Math.floor(year / 10) * 10 : /^\d{3,4}s?$/.test(metadata.decade ?? metadata.era ?? '') ? parseInt(metadata.decade ?? metadata.era, 10) : null;
             products.push({ id: p.id, handle: p.handle, name: p.title, category, year, decade,

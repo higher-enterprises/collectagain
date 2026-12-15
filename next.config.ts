@@ -20,8 +20,8 @@ const config: NextConfig = {
             },
 
             // COLLECT AGAIN SILENT LAUNCH
-            ...(['community', 'tradespace', 'marketplace', 'wallet'] as const)
-                .filter(section => (process.env.COLLECTAGAIN_COMING_SOON ?? 'community,tradespace,wallet').split(',').map(v => v.trim()).includes(section))
+            ...(['wallet'] as const)
+                .filter(section => (process.env.COLLECTAGAIN_COMING_SOON ?? 'wallet').split(',').map(v => v.trim()).includes(section))
                 .map(section => ({ source: `/${section}/:path*`, destination: `/coming-soon/${section}`, permanent: false })),
 
             { source: '/directory/:path*', destination: '/pros/:path*', permanent: true },
